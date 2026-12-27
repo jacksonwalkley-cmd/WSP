@@ -265,6 +265,9 @@
   #lab-kick h2,#lab-punt h2{font-size:1.5rem;margin-bottom:12px;}
   #lab-kick .sub,#lab-punt .sub{margin:12px 0 0;}
   #lab-kick .stats b,#lab-punt .stats b{font-size:1.5rem;}
+  #lab-punt .stats{grid-template-columns:1fr 1fr;}
+  .labs .num input::placeholder{color:#b5af9f;}
+  #puntHang{min-height:64px;}
 
   /* ---------- RESEARCH ---------- */
   .ev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;}
@@ -1133,6 +1136,7 @@
   function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; }
   function pct(a,b){ return b?Math.round(a/b*100)+'%':'–'; }
   function avg(a){ return a.length?Math.round(a.reduce(function(s,r){return s+r.yards;},0)/a.length):null; }
+  function hang(a){ var h=a.filter(function(r){return r.hang>0;}); return h.length?(h.reduce(function(s,r){return s+r.hang;},0)/h.length).toFixed(1)+' s':'–'; }
   var LABS={
     kick:{ key:'wsp_kick_log', h1:'Kick Lab', lede:'Log every field goal: how far, from where, and did you make it.', min:10,max:75,start:30, dist:'How far? (yards)', save:'Save kick', list:'Your kicks', none:'Your saved kicks show up here.',
       asks:[['spot','Where from?',['Left hash','Middle','Right hash'],true],['made','Did you make it?',['Made','Missed'],false]],
@@ -1140,12 +1144,12 @@
       split:function(a){ function row(n,b){ return [n,b.length?b.filter(function(r){return r.made==='Made';}).length+' of '+b.length:'–',pct(b.filter(function(r){return r.made==='Made';}).length,b.length)]; }
         return {head:['','Made','Rate'],rows:['Left hash','Middle','Right hash'].map(function(s){return row(s,a.filter(function(r){return r.spot===s;}));}).concat([['Under 30 yd',0,29],['30–39 yd',30,39],['40–49 yd',40,49],['50+ yd',50,999]].map(function(b){return row(b[0],a.filter(function(r){return r.yards>=b[1]&&r.yards<=b[2];}));}))}; },
       line:function(r){ return [r.yards+' yd '+r.made.toLowerCase(),r.spot]; } },
-    punt:{ key:'wsp_punt_log', h1:'Punt Lab', lede:'Log every punt: how far, which way, what style, and how it spun.', min:5,max:90,start:40, dist:'How far? (yards)', save:'Save punt', list:'Your punts', none:'Your saved punts show up here.',
+    punt:{ key:'wsp_punt_log', h1:'Punt Lab', hang:true, lede:'Log every punt: how far, how long it hung, which way, what style, and how it spun.', min:5,max:90,start:40, dist:'How far? (yards)', save:'Save punt', list:'Your punts', none:'Your saved punts show up here.',
       asks:[['dir','Which direction?',['Left','Middle','Right'],true],['style','What style?',['Traditional','Rugby'],true],['spiral','How was the spiral?',['Tight','Wobbly','None'],false]],
-      stats:function(a){ return [['Average',a.length?avg(a)+' yd':'–'],['Longest',a.length?Math.max.apply(null,a.map(function(r){return r.yards;}))+' yd':'–'],['Tight spirals',pct(a.filter(function(r){return r.spiral==='Tight';}).length,a.length)]]; },
-      split:function(a){ function row(n,b){ return [n,String(b.length),b.length?avg(b)+' yd':'–',pct(b.filter(function(r){return r.spiral==='Tight';}).length,b.length)]; }
-        return {head:['','Punts','Average','Tight'],rows:['Traditional','Rugby'].map(function(s){return row(s,a.filter(function(r){return r.style===s;}));}).concat(['Left','Middle','Right'].map(function(s){return row(s,a.filter(function(r){return r.dir===s;}));}))}; },
-      line:function(r){ return [r.yards+' yd',r.dir+' · '+r.style+' · '+(r.spiral==='None'?'No spiral':r.spiral)]; } }
+      stats:function(a){ return [['Average',a.length?avg(a)+' yd':'–'],['Longest',a.length?Math.max.apply(null,a.map(function(r){return r.yards;}))+' yd':'–'],['Average hang',hang(a)],['Tight spirals',pct(a.filter(function(r){return r.spiral==='Tight';}).length,a.length)]]; },
+      split:function(a){ function row(n,b){ return [n,String(b.length),b.length?avg(b)+' yd':'–',hang(b),pct(b.filter(function(r){return r.spiral==='Tight';}).length,b.length)]; }
+        return {head:['','Punts','Avg','Hang','Tight'],rows:['Traditional','Rugby'].map(function(s){return row(s,a.filter(function(r){return r.style===s;}));}).concat(['Left','Middle','Right'].map(function(s){return row(s,a.filter(function(r){return r.dir===s;}));}))}; },
+      line:function(r){ return [r.yards+' yd'+(r.hang>0?', '+r.hang.toFixed(1)+' s':''),r.dir+' · '+r.style+' · '+(r.spiral==='None'?'No spiral':r.spiral)]; } }
   };
   Object.keys(LABS).forEach(function(k){
     var L=LABS[k],root=$('lab-'+k),pick={},log=[]; try{ var j=JSON.parse(localStorage.getItem(L.key)); if(Array.isArray(j)) log=j; }catch(e){}
@@ -1154,6 +1158,8 @@
     inp.id=k+'Yds'; q.htmlFor=inp.id; inp.type='number'; inp.inputMode='numeric'; inp.min=L.min; inp.max=L.max; inp.value=log.length?log[0].yards:L.start;
     [[dn,-1,'One yard shorter'],[up,1,'One yard longer']].forEach(function(b){ b[0].type='button'; b[0].setAttribute('aria-label',b[2]); b[0].onclick=function(){ var v=parseInt(inp.value,10); inp.value=Math.max(L.min,Math.min(L.max,(isFinite(v)?v:L.start)+b[1])); can(); }; });
     n.append(dn,inp,up); c.append(q,n);
+    var hi=null; if(L.hang){ var hq=el('label','q','Hang time (seconds, if you timed it)'),hn=el('div','num'); hi=el('input'); hi.id=k+'Hang'; hq.htmlFor=hi.id; hi.type='number'; hi.inputMode='decimal'; hi.min=0.5; hi.max=7; hi.step=0.1; hi.placeholder='–'; hn.append(hi); c.append(hq,hn); }
+    function hv(){ if(!hi||(hi.value===''&&!hi.validity.badInput)) return null; var v=Number(hi.value); return v>=0.5&&v<=7?Math.round(v*100)/100:NaN; } // null = not timed, NaN = not usable
     var sets=L.asks.map(function(a){ var id=k+'-'+a[0],t=el('p','q',a[1]),g=el('div','seg'); t.id=id; g.setAttribute('role','group'); g.setAttribute('aria-labelledby',id);
       if(a[3]&&log.length) pick[a[0]]=log[0][a[0]];
       a[2].forEach(function(o){ var b=el('button','btn',o); b.type='button'; b.onclick=function(){ pick[a[0]]=o; paint(); can(); }; g.append(b); }); c.append(t,g); return {k:a[0],g:g}; });
@@ -1161,14 +1167,14 @@
     var h=el('section','card'),h2=el('h2','',L.list),S=el('div','stats'),T=el('table','split'),no=el('p','sub',L.none),U=el('ul','log'),X=el('button','x','Download as a spreadsheet file'); X.type='button'; h.append(h2,S,T,no,U,X,el('p','fine','Saved on this device only.')); root.append(h);
     function yards(){ var v=Number(inp.value); return inp.value!==''&&Number.isInteger(v)&&v>=L.min&&v<=L.max?v:null; }
     function paint(){ sets.forEach(function(s){ Array.prototype.forEach.call(s.g.children,function(b){ b.setAttribute('aria-pressed',String(pick[s.k]===b.textContent)); }); }); }
-    function can(){ sv.disabled=yards()==null||L.asks.some(function(a){return !pick[a[0]];}); if(yards()==null) st.textContent='Enter a whole number from '+L.min+' to '+L.max+' yards.'; else if(/^Enter/.test(st.textContent)) st.textContent=''; }
-    inp.oninput=can;
-    sv.onclick=function(){ var d=new Date(),r={id:Date.now(),date:d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),yards:yards()}; L.asks.forEach(function(a){ r[a[0]]=pick[a[0]]; if(!a[3]) delete pick[a[0]]; }); log.unshift(r); var ok=store(); paint(); can(); list();
+    function can(){ var h0=hv(), bad=h0!==h0; sv.disabled=yards()==null||bad||L.asks.some(function(a){return !pick[a[0]];}); if(yards()==null) st.textContent='Enter a whole number from '+L.min+' to '+L.max+' yards.'; else if(bad) st.textContent='Enter a hang time from 0.5 to 7 seconds, or leave it blank.'; else if(/^Enter/.test(st.textContent)) st.textContent=''; }
+    inp.oninput=can; if(hi) hi.oninput=can;
+    sv.onclick=function(){ var d=new Date(),r={id:Date.now(),date:d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),yards:yards()}; if(hi){ r.hang=hv(); hi.value=''; } L.asks.forEach(function(a){ r[a[0]]=pick[a[0]]; if(!a[3]) delete pick[a[0]]; }); log.unshift(r); var ok=store(); paint(); can(); list();
       var t=L.line(r); st.textContent=(ok?'Saved: ':'This browser won’t keep it after you close the page: ')+t[0]+', '+t[1].toLowerCase()+'. '; var u=el('button','x','Undo'); u.type='button'; u.onclick=function(){ log=log.filter(function(z){return z!==r;}); store(); list(); st.textContent='Removed.'; }; st.append(u); };
     function list(){ S.textContent=''; L.stats(log).forEach(function(s){ var d=el('div'); d.append(el('span','',s[0]),el('b','',s[1])); S.append(d); });
       no.hidden=!!log.length; T.hidden=!log.length; X.hidden=!FILES||!log.length; T.textContent=''; var p=L.split(log),hr=el('tr'); p.head.forEach(function(x){ var th=el('th','',x); th.scope='col'; hr.append(th); }); T.append(hr); p.rows.forEach(function(r){ var tr=el('tr'); r.forEach(function(x,i){ var z=el(i?'td':'th','',x); if(!i) z.scope='row'; tr.append(z); }); T.append(tr); });
       U.textContent=''; log.slice(0,50).forEach(function(r){ var t=L.line(r),li=el('li'),x=el('button','x','Delete'); x.type='button'; x.setAttribute('aria-label','Delete '+t[0]+', '+t[1]); x.onclick=function(){ if(x.dataset.sure){ log=log.filter(function(z){return z!==r;}); store(); st.textContent=''; list(); } else { x.dataset.sure=1; x.textContent='Delete this one?'; } }; li.append(el('b','',t[0]),el('span','',t[1]),x); U.append(li); }); }
-    X.onclick=function(){ var f=['date','yards'].concat(L.asks.map(function(a){return a[0];})),a=el('a'); a.href=URL.createObjectURL(new Blob([f.join(',')+'\n'+log.map(function(r){return f.map(function(z){return r[z];}).join(',');}).join('\n')],{type:'text/csv'})); a.download='wsp-'+k+'s.csv'; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},2000); };
+    X.onclick=function(){ var f=['date','yards'].concat(L.hang?['hang']:[],L.asks.map(function(a){return a[0];})),a=el('a'); a.href=URL.createObjectURL(new Blob([f.join(',')+'\n'+log.map(function(r){return f.map(function(z){return r[z];}).join(',');}).join('\n')],{type:'text/csv'})); a.download='wsp-'+k+'s.csv'; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},2000); };
     paint(); can(); list();
   });
 })();
@@ -1926,7 +1932,7 @@
   var LAB_INTRO = {
     snap:'Pick a video of one snap and tap the ball. You get your time from first movement to the hit.',
     kick:'Log every field goal: how far, from where, and did you make it.',
-    punt:'Log every punt: how far, which way, what style, and how it spun.'
+    punt:'Log every punt: how far, how long it hung, which way, what style, and how it spun.'
   };
   var SNAP_IMG = null;
   function applyTheme(){
