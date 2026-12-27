@@ -197,21 +197,74 @@
   .seg button{background:var(--bg-raised);border:1px solid var(--line);color:var(--ink-dim);border-radius:8px;padding:10px 16px;cursor:pointer;font-size:0.9rem;}
   .seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-dim);color:var(--ink);}
 
-  /* ---------- SNAP LAB ---------- */
-  .lab-result{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px 28px;padding:18px 20px;border-radius:12px;background:var(--bg-raised-2);border:1px solid var(--line);margin-bottom:22px;}
-  .lab-time{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:2.6rem;line-height:1;}
-  .lab-meta{font-size:0.85rem;color:var(--ink-dim);line-height:1.5;max-width:52ch;}
-  .verdict{font-family:'Space Mono',monospace;font-size:0.75rem;letter-spacing:0.08em;text-transform:uppercase;padding:5px 10px;border-radius:6px;}
-  .verdict.good{background:rgba(143,185,138,.14);color:var(--good);}
-  .verdict.slow{background:rgba(217,138,122,.14);color:var(--bad);}
-  .verdict.ref{background:var(--accent-dim);color:var(--accent);}
-  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:22px;}
-  .stat{background:var(--bg-raised-2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;}
-  .stat .k{font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-dim);}
-  .stat .v{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:1.7rem;margin-top:4px;}
-  .del-btn{background:none;border:1px solid var(--line);color:var(--ink-dim);border-radius:6px;cursor:pointer;padding:3px 9px;font-size:0.8rem;}
-  .del-btn:hover{color:var(--bad);border-color:var(--bad);}
-  .hit-yes{color:var(--good);} .hit-no{color:var(--bad);}
+  /* ---------- LABS: snap timer, kick and punt loggers ---------- */
+  .labs{--card:var(--bg-raised);--dim:var(--ink-dim);--dark:#14130f;}
+  .labs .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px;}
+  .labs h2{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;line-height:1.05;margin:0;}
+  .labs .btn{min-height:48px;padding:0 20px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:1rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;}
+  .labs .btn:hover{transform:none;}
+  .labs .btn.main{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .labs .btn.wide{width:100%;}
+  .labs .btn:disabled{opacity:.45;cursor:default;}
+  .labs :is(button,input,select,summary,a,label.btn):focus-visible,.labs input[type=file]:focus-visible+label{outline:2px solid var(--ink);outline-offset:2px;}
+  .labs .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+  .labs .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .labs .row>*{flex:1 1 140px;}
+  .labs label.f{display:block;font-size:.875rem;color:var(--dim);}
+  .labs label.f input,.labs label.f select{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-size:16px;}
+  .labs details{border-top:1px solid var(--line);margin-top:16px;}
+  .labs summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer;}
+  .labs details ol{margin:0 0 8px;padding-left:20px;}
+  .labs details li{margin-bottom:6px;}
+  .labs .stage{position:relative;background:#000;border-radius:10px;overflow:hidden;text-align:center;line-height:0;touch-action:manipulation;}
+  .labs .stage canvas{max-width:100%;max-height:64vh;height:auto;width:auto;}
+  .labs .stage.tap canvas{cursor:crosshair;}
+  .labs .ask{font-weight:600;font-size:1.125rem;margin-bottom:4px;}
+  .labs .sub{color:var(--dim);font-size:.9375rem;margin-bottom:12px;}
+  .labs .scrub{display:flex;gap:8px;align-items:center;margin-top:12px;}
+  .labs .scrub input{flex:1;min-width:0;accent-color:var(--accent);height:44px;}
+  .labs .step{width:48px;min-height:48px;padding:0;flex:none;font-size:1.25rem;}
+  .labs .bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:12px;}
+  .labs .bar i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);}
+  .labs .time{font:600 4.5rem/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;}
+  .labs .time small{font-size:1.5rem;margin-left:4px;}
+  .labs .facts{color:var(--dim);margin-top:4px;}
+  .labs .flag{margin-top:12px;padding:12px 14px;border-radius:9px;background:#fbf3df;color:#5e3f00;font-size:.9375rem;}
+  .labs .flag.ok{background:#e8f1e8;color:#214d29;}
+  .labs .marks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;}
+  .labs .marks canvas{width:100%;aspect-ratio:1;border-radius:9px;background:#000;display:block;}
+  .labs .marks b{display:block;margin-bottom:6px;font-size:.9375rem;}
+  .labs .nudge{display:flex;gap:8px;margin-top:8px;}
+  .labs .nudge .btn{flex:1;padding:0;font-size:1.25rem;}
+  .labs .seg{display:flex;flex-wrap:nowrap;gap:8px;margin:8px 0 16px;}
+  .labs .seg .btn{flex:1;}
+  .labs .seg .btn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .labs .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+  .labs .stats div{background:var(--bg);border-radius:9px;padding:12px 10px;}
+  .labs .stats span{display:block;font-size:.8125rem;color:var(--dim);}
+  .labs .stats b{font:600 1.625rem/1.1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .labs ul.log{list-style:none;margin:12px 0 0;padding:0;}
+  .labs ul.log li{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);min-height:52px;}
+  .labs ul.log b{font-variant-numeric:tabular-nums;}
+  .labs ul.log span{color:var(--dim);font-size:.875rem;flex:1;}
+  .labs .x{border:0;background:none;min-height:44px;padding:0 4px;color:var(--dim);text-decoration:underline;cursor:pointer;font-size:.875rem;}
+  .labs .fine{color:var(--dim);font-size:.8125rem;margin-top:12px;font-family:inherit;letter-spacing:normal;}
+  .labs .err{color:var(--bad);margin-top:12px;}
+  .labs .q{display:block;font-weight:600;font-size:1.0625rem;}
+  .labs .num{display:flex;gap:8px;margin:8px 0 20px;}
+  .labs .num .step{width:64px;min-height:64px;font-size:1.5rem;}
+  .labs .num input{flex:1;min-width:0;text-align:center;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:600 2.5rem/1 'Barlow Condensed',sans-serif;appearance:textfield;-moz-appearance:textfield;}
+  .labs .num input::-webkit-inner-spin-button{appearance:none;margin:0;}
+  .labs .said{margin-top:12px;min-height:44px;color:var(--dim);}
+  .labs table.split{width:100%;border-collapse:collapse;margin-top:16px;font-size:.9375rem;font-variant-numeric:tabular-nums;}
+  .labs .split th,.labs .split td{text-align:right;padding:8px 0;border-top:1px solid var(--line);font-weight:400;}
+  .labs .split th:first-child{text-align:left;}
+  .labs .split tr:first-child th{border:0;color:var(--dim);font-size:.8125rem;}
+  #lab-kick .seg .btn,#lab-punt .seg .btn{min-height:56px;font-size:.9375rem;white-space:nowrap;padding:0 2px;}
+  #lab-kick .seg,#lab-punt .seg{margin-bottom:20px;}
+  #lab-kick h2,#lab-punt h2{font-size:1.5rem;margin-bottom:12px;}
+  #lab-kick .sub,#lab-punt .sub{margin:12px 0 0;}
+  #lab-kick .stats b,#lab-punt .stats b{font-size:1.5rem;}
 
   /* ---------- RESEARCH ---------- */
   .ev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;}
@@ -596,80 +649,54 @@
   <div class="wrap">
     <section>
       <div class="section-head">
-        <div class="eyebrow">Snap Lab</div>
-        <h2>Time it on video, not a stopwatch</h2>
-        <p id="labIntro">Hand-timed snaps are unreliable. Film at 120 fps or higher, step through frame by frame, and enter two frame numbers. The app does the math and keeps your log.</p>
+        <p id="labIntro">Pick a video of one snap and tap the ball. You get your time from first movement to the hit.</p>
       </div>
-
       <div class="field" style="margin-bottom:20px;"><label>Position</label><div class="seg" id="labPos" role="group" aria-label="Position"><button type="button" data-pos="snap" aria-pressed="false">Long snapping</button><button type="button" data-pos="kick" aria-pressed="false">Kicking</button><button type="button" data-pos="punt" aria-pressed="false">Punting</button></div></div>
-      <details class="card more"><summary>How to time a rep</summary>
-        <ul class="simple-list" id="labHow">
-          <li><b>Distance:</b> measure it. 15 yards for punt snaps, the holder's actual depth for field goals.</li>
-          <li><b>Start frame:</b> the first frame the ball moves.</li>
-          <li><b>Stop frame:</b> the first frame the ball touches the catcher's hands (or, for operation time, the kicker's foot).</li>
-          <li><b>Frame rate:</b> use slow-mo mode. At 240 fps each frame is ~0.004 s; at 30 fps it's ~0.033 s, too coarse to tell a good snap from an elite one.</li>
-        </ul>
-      </details>
-
-      <div class="card">
-        <h3>Log a rep</h3>
-        <div class="form-grid" style="margin-bottom:18px;">
-          <div class="field full">
-            <label>What you're timing</label>
-            <div class="seg" id="labType" role="group" aria-label="What you're timing"></div>
-          </div>
-          <div class="field">
-            <label for="labFps">Frame rate</label>
-            <select id="labFps">
-              <option value="240">240 fps</option>
-              <option value="120" selected>120 fps</option>
-              <option value="60">60 fps</option>
-              <option value="30">30 fps (not recommended)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="labStart">Start frame</label>
-            <input id="labStart" type="number" inputmode="numeric" min="0" placeholder="e.g. 112">
-          </div>
-          <div class="field">
-            <label for="labEnd">Stop frame</label>
-            <input id="labEnd" type="number" inputmode="numeric" min="0" placeholder="e.g. 196">
-            <div class="err" id="labErr" hidden></div>
-          </div>
-          <div class="field">
-            <label id="labHitLabel">Hit the target zone?</label>
-            <div class="seg" id="labHit" role="group" aria-label="Hit the target zone">
-              <button type="button" data-hit="1" aria-pressed="true">Yes</button>
-              <button type="button" data-hit="0" aria-pressed="false">No</button>
-            </div>
-            <div class="hint" id="labHitHint">Punt snaps: mid-thigh to waist on the kicking-leg side.</div>
-          </div>
-          <div class="field full">
-            <label for="labNote">Note (optional)</label>
-            <input id="labNote" type="text" maxlength="80" placeholder="e.g. rep 3, wind left to right">
-          </div>
-        </div>
-        <div class="lab-result" id="labResult">
-          <div class="lab-time" id="labTime">—</div>
-          <div class="lab-meta" id="labMeta">Enter a start and stop frame.</div>
-        </div>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-          <button class="btn btn-primary" id="labSave" type="button" disabled>Save rep</button>
-          <span class="max-note-save" id="labSaved"></span>
-        </div>
-      </div>
-
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
-          <h3 style="margin:0;">Your log</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <label for="labFilter" class="inline-label">Showing</label><select id="labFilter" class="v-search" style="margin:0;max-width:240px;"></select>
-            <button class="btn btn-ghost btn-sm" id="labExport" type="button">Export CSV</button>
-          </div>
-        </div>
-        <div class="stat-grid" id="labStats"></div>
-        <div class="table-wrap" id="labTableWrap"></div>
-        <p class="placeholder-note" style="margin-top:14px;">Your log stays in this browser on this device. Export it to keep a copy or send it to your coach. On iPhone, add WSP to your Home Screen (Share, then Add to Home Screen) so Safari doesn’t clear the log after a week away.</p>
+      <div class="labs">
+<div id="lab-snap">
+<section class="card" id="stPick">
+  <input class="vh" type="file" id="stFile" accept="video/*"><label class="btn main wide" for="stFile" id="stFileLbl">Choose a snap video</label>
+  <p class="err" id="stErr" role="alert" hidden></p>
+  <div class="row" style="margin-top:16px">
+    <label class="f">Snap distance (yards)<input id="stDist" type="number" inputmode="decimal" min="5" max="20" step="0.5" value="14"></label>
+    <label class="f">Phone to ball (yards)<input id="stCam" type="number" inputmode="decimal" min="1" max="30" step="0.5" value="5"></label>
+    <label class="f">Video speed<select id="stSlow"><option value="1">Normal, or slo-mo original</option><option value="4">Plays 4x slow</option><option value="8">Plays 8x slow</option></select></label>
+  </div>
+  <details><summary>How to film it</summary><ol>
+    <li>Set the phone on a tripod about 5 yards in front of the ball, facing you and the target.</li>
+    <li>Use slo-mo at 240 fps with sound on. Normal video works, but it is less exact.</li>
+    <li>Snap at a pad or tarp that makes a clear thud. The sound of the hit stops the clock.</li>
+    <li>Keep other people and other balls out of the shot.</li></ol></details>
+  <p class="fine">The video stays on this device. Nothing is uploaded.</p>
+</section>
+<section class="card" id="stWork" hidden>
+  <p class="ask" id="stAsk" aria-live="polite"></p><p class="sub" id="stSub"></p>
+  <div class="stage" id="stStage"><canvas id="stCv" width="9" height="16"></canvas></div>
+  <div class="scrub" id="stScrub"><button class="btn step" id="stBack" type="button" aria-label="Back one frame">&minus;</button><input type="range" id="stPos" min="0" max="0" value="0" aria-label="Move through the video"><button class="btn step" id="stFwd" type="button" aria-label="Forward one frame">+</button></div>
+  <div class="bar" id="stBar" hidden><i></i></div>
+</section>
+<section class="card" id="stRes" hidden>
+  <div class="time"><span id="stTm"></span><small>s</small></div><p class="facts" id="stFacts"></p>
+  <p class="flag" id="stFlag" role="status"></p>
+  <div class="marks">
+    <div><b>First movement</b><canvas id="stC0" width="300" height="300"></canvas><div class="nudge"><button class="btn" type="button" data-n="0,-1" aria-label="Start one frame earlier">&minus;</button><button class="btn" type="button" data-n="0,1" aria-label="Start one frame later">+</button></div></div>
+    <div><b>The hit</b><canvas id="stC1" width="300" height="300"></canvas><div class="nudge"><button class="btn" type="button" data-n="1,-1" aria-label="Hit one frame earlier">&minus;</button><button class="btn" type="button" data-n="1,1" aria-label="Hit one frame later">+</button></div></div>
+  </div>
+  <div id="stAlts" class="row" style="margin-top:12px"></div>
+  <p style="margin-top:20px;font-weight:600">Did it hit the target?</p>
+  <div class="seg"><button class="btn" type="button" data-hit="1" aria-pressed="false">Hit</button><button class="btn" type="button" data-hit="0" aria-pressed="false">Miss</button></div>
+  <div class="row"><button class="btn main" id="stSave" type="button" disabled>Save snap</button><button class="btn" id="stAgain" type="button">Time another snap</button></div>
+</section>
+<section class="card"><h2 style="font-size:1.5rem;margin-bottom:12px">Your snaps</h2>
+  <div class="stats"><div><span>Best</span><b id="stSB">&ndash;</b></div><div><span>Last 10 avg</span><b id="stSA">&ndash;</b></div><div><span>Hit rate</span><b id="stSH">&ndash;</b></div></div>
+  <p class="sub" id="stNone" style="margin:12px 0 0">Your saved snaps show up here.</p><ul class="log" id="stLog"></ul>
+  <button class="x" id="stCsv" type="button" hidden>Download as a spreadsheet file</button>
+  <p class="fine">Best and average use snaps from the distance set above. Saved on this device only.</p></section>
+<video id="stV" class="vh" playsinline muted preload="auto"></video>
+</div>
+<div id="lab-kick" hidden></div>
+<div id="lab-punt" hidden></div>
+        <p class="placeholder-note" id="labOld" hidden style="margin-top:8px;">You have <span id="labOldN"></span> from the earlier frame-count timer saved on this device. <button class="link-btn" type="button" id="labOldCsv">Download them as a spreadsheet file</button></p>
       </div>
     </section>
   </div>
@@ -834,6 +861,318 @@
   </footer>
 </div>
 
+<script>/* WSP snap engine: finds the first ball movement (video), the hit (sound), and the ball's path (motion). No network, no model. */
+(function(root,make){ if(typeof module==='object'&&module.exports) module.exports=make(); else root.SnapEngine=make(); })(typeof self!=='undefined'?self:this,function(){
+  function median(a){ if(!a.length) return 0; var b=Array.prototype.slice.call(a).sort(function(x,y){return x-y;}); var m=b.length>>1; return b.length%2?b[m]:(b[m-1]+b[m])/2; }
+
+  /* ---------- SOUND: sharp thuds, as onset times in file seconds ---------- */
+  function findHits(pcm,sr,from,to){
+    var h=Math.max(1,Math.round(sr*0.0025)), dt=h/sr, n=Math.floor((pcm.length-1)/h), e=new Float32Array(n), i,j;
+    for(i=0;i<n;i++){ var s=0,o=i*h; for(j=0;j<h;j++){ var d=pcm[o+j+1]-pcm[o+j]; s+=d*d; } e[i]=Math.log10(s/h+1e-10); }
+    var a=Math.max(24,Math.floor((from||0)/dt)), b=Math.min(n-6,Math.ceil((to==null?n*dt:to)/dt)), out=[];
+    var floor=median(e.subarray(Math.max(0,a-200),Math.min(n,b+200)));
+    for(i=a;i<b;i++){
+      var pk=Math.max(e[i],e[i+1],e[i+2],e[i+3]);
+      var before=median(e.subarray(i-14,i-1)), jump=pk-before;
+      if(jump<0.7||pk-floor<0.7) continue;
+      out.push({i:i,score:jump+0.5*(pk-floor)});
+    }
+    out.sort(function(x,y){return y.score-x.score;});
+    var keep=[];
+    out.forEach(function(c){ if(keep.length<8&&!keep.some(function(k){return Math.abs(k.i-c.i)*dt<0.06;})) keep.push({i:c.i,score:c.score}); });
+    // a hit can be a double click (ball, then net or stand): use the first strong click of the cluster
+    keep.forEach(function(k){ out.forEach(function(c){ var g=(k.i-c.i)*dt; if(g>0&&g<0.045&&c.score>k.score*0.6) k.first=k.first==null?c.i:Math.min(k.first,c.i); }); if(k.first!=null) k.i=k.first; });
+    return keep.map(function(c){
+      // walk to the first bin that clears the halfway point between "before" and the peak
+      var before=median(e.subarray(c.i-14,c.i-1)), pk=-99, k; for(k=c.i;k<c.i+5;k++) pk=Math.max(pk,e[k]);
+      var half=before+(pk-before)*0.5, t=c.i; for(k=c.i-2;k<c.i+5;k++){ if(e[k]>=half){ t=k; break; } }
+      return { t:t*dt, score:c.score };
+    });
+  }
+
+  /* ---------- IMAGE HELPERS (gray Uint8 images: {w,h,d}) ---------- */
+  function sad(A,ax,ay,B,bx,by,r,step){ // zero-mean SAD per pixel, patch half-size r
+    var n=0,sa=0,sb=0,x,y,p,q; ax|=0;ay|=0;bx|=0;by|=0;
+    if(ax-r<0||ay-r<0||bx-r<0||by-r<0||ax+r>=A.w||ay+r>=A.h||bx+r>=B.w||by+r>=B.h) return 1e9;
+    for(y=-r;y<=r;y+=step){ p=(ay+y)*A.w+ax; q=(by+y)*B.w+bx; for(x=-r;x<=r;x+=step){ if(x*x+y*y>r*r) continue; sa+=A.d[p+x]; sb+=B.d[q+x]; n++; } }
+    var m=(sa-sb)/n,s=0;
+    for(y=-r;y<=r;y+=step){ p=(ay+y)*A.w+ax; q=(by+y)*B.w+bx; for(x=-r;x<=r;x+=step){ if(x*x+y*y>r*r) continue; s+=Math.abs(A.d[p+x]-B.d[q+x]-m); } }
+    return s/n;
+  }
+  function match(A,ax,ay,B,px,py,r,R){
+    var best=1e9,bx=px,by=py,x,y,s,st=Math.max(1,Math.round(r/9)),g=R>8?3:1; px=Math.round(px);py=Math.round(py);
+    for(y=-R;y<=R;y+=g) for(x=-R;x<=R;x+=g){ s=sad(A,ax,ay,B,px+x,py+y,r,st); if(s<best){best=s;bx=px+x;by=py+y;} }
+    if(g>1){ var cx=bx,cy=by; for(y=-2;y<=2;y++) for(x=-2;x<=2;x++){ s=sad(A,ax,ay,B,cx+x,cy+y,r,st); if(s<best){best=s;bx=cx+x;by=cy+y;} } }
+    function sub(a,b,c){ var d=a-2*b+c; return d>1e-6&&a<1e8&&c<1e8?Math.max(-.5,Math.min(.5,.5*(a-c)/d)):0; }
+    var l=sad(A,ax,ay,B,bx-1,by,r,st),rr=sad(A,ax,ay,B,bx+1,by,r,st),u=sad(A,ax,ay,B,bx,by-1,r,st),d=sad(A,ax,ay,B,bx,by+1,r,st);
+    return {x:bx+sub(l,best,rr),y:by+sub(u,best,d),s:best};
+  }
+
+  /* ---------- START: ball leaves its resting spot ----------
+     frames: [{t, img}] in time order, first frame has the ball at rest under (x,y). r = ball radius in px. */
+  function findStart(frames,x,y,r){
+    r=Math.round(r); var ref=frames[0].img, X=Math.round(x), Y=Math.round(y), tr=[{t:frames[0].t,x:X,y:Y,s:0}], vx=0,vy=0,px=X,py=Y;
+    for(var i=1;i<frames.length;i++){
+      var dt=(frames[i].t-frames[i-1].t)*30, R=Math.max(4,Math.min(Math.round(r*0.9),Math.round(4+r*0.8*Math.min(1,dt)+Math.hypot(vx,vy)*0.5)));
+      var m=match(ref,X,Y,frames[i].img,px+vx,py+vy,r,R);
+      if(m.s>1e8) break;
+      vx=m.x-px; vy=m.y-py; px=m.x; py=m.y; tr.push({t:frames[i].t,x:px,y:py,s:m.s});
+    }
+    // launch = first time the ball is well away from where it sat 0.2 s earlier
+    var k=-1; for(i=1;i<tr.length;i++){ var j=i; while(j>0&&tr[i].t-tr[j].t<0.2) j--; if(Math.hypot(tr[i].x-tr[j].x,tr[i].y-tr[j].y)>r*0.8){ k=i; break; } }
+    if(k<0) return {ok:false,track:tr};
+    var pre=tr.filter(function(p){ return p.t<tr[k].t-0.13&&p.t>tr[k].t-0.45; }); if(!pre.length) pre=[tr[0]];
+    var bx=median(pre.map(function(p){return p.x;})), by=median(pre.map(function(p){return p.y;}));
+    var noise=median(pre.map(function(p){return Math.hypot(p.x-bx,p.y-by);})), lo=Math.max(r*0.06,noise*3,1.2);
+    var a=k; while(a>0&&Math.hypot(tr[a-1].x-bx,tr[a-1].y-by)>lo&&tr[k].t-tr[a-1].t<0.2) a--;
+    // From rest, distance grows like t^2, so sqrt(distance) is a straight line. "Start" = the moment the ball
+    // has moved about a twentieth of its own size, read off that line, so it can land between two frames.
+    var thr=Math.sqrt(r*0.06), pts=[], last=0; for(i=a;i<tr.length;i++){ var D=Math.hypot(tr[i].x-bx,tr[i].y-by); if(D<last||D>r*2.2) break; last=D; pts.push([tr[i].t,Math.sqrt(D)]); if(tr[i].t-tr[a].t>0.1) break; }
+    var first=tr[a].t, prev=a>0?tr[a-1].t:first, gap=first-prev, t0=first-gap/2;
+    if(pts.length>=3){ var n=pts.length,mt=0,md=0,sxy=0,sxx=0; pts.forEach(function(p){mt+=p[0]/n;md+=p[1]/n;}); pts.forEach(function(p){sxy+=(p[0]-mt)*(p[1]-md);sxx+=(p[0]-mt)*(p[0]-mt);}); var sl=sxy/sxx; if(sl>0) t0=mt+(thr-md)/sl; }
+    t0=Math.max(first-gap*1.2,Math.min(first,t0));
+    return {ok:true,t:t0,firstMoved:first,gap:gap,launch:tr[k].t,track:tr};
+  }
+
+  // People don't tap dead centre, and tape or grass under the finger never moves. Follow five small patches and let the moving ones vote. Used only when the plain read fails.
+  function findStartVote(frames,x,y,r){
+    var main=findStart(frames,x,y,r); if(main.ok) return main; var all=[], o=[[0,0],[-.45,0],[.45,0],[0,-.45],[0,.45]];
+    o.forEach(function(p){ var s=findStart(frames,x+p[0]*r,y+p[1]*r,r*0.62); if(s.ok) all.push(s); });
+    if(all.length<2) return main;
+    var m=median(all.map(function(s){return s.t;})), best=all[0]; all.forEach(function(s){ if(Math.abs(s.t-m)<Math.abs(best.t-m)-1e-6) best=s; });
+    best.loose=true; return best;
+  }
+
+  /* ---------- FLIGHT: small moving blob between the snapper and the hit ----------
+     bg = still frame just before the snap; frames = after launch. Returns points {t,x,y,r}. */
+  function shift(bg,im){ // whole-frame drift from textured blocks
+    var B=Math.round(im.w*0.05),xs=[],ys=[],c=[[.12,.18],[.5,.12],[.88,.18],[.1,.4],[.9,.4],[.12,.85],[.88,.85],[.3,.3],[.7,.3]];
+    c.forEach(function(p){ var m=match(bg,Math.round(p[0]*bg.w),Math.round(p[1]*bg.h),im,p[0]*bg.w,p[1]*bg.h,B>>1,9); if(m.s<14){ xs.push(m.x-Math.round(p[0]*bg.w)); ys.push(m.y-Math.round(p[1]*bg.h)); } });
+    return xs.length?{x:median(xs),y:median(ys)}:{x:0,y:0};
+  }
+  function blobs(bg,im,sh,r){
+    var w=im.w,h=im.h,m=new Uint8Array(w*h),dx=Math.round(sh.x),dy=Math.round(sh.y),x,y;
+    for(y=2;y<h-2;y++){ var sy=y-dy; if(sy<1||sy>=h-1) continue; for(x=2;x<w-2;x++){ var sx=x-dx; if(sx<1||sx>=w-1) continue; var v=im.d[y*w+x],q=sy*w+sx,b=bg.d;
+      // distance to the nearest value in the 3x3 neighbourhood: forgives 1 px of drift on edges
+      var lo=Math.min(b[q],b[q-1],b[q+1],b[q-w],b[q+w],b[q-w-1],b[q-w+1],b[q+w-1],b[q+w+1]),hi=Math.max(b[q],b[q-1],b[q+1],b[q-w],b[q+w],b[q-w-1],b[q-w+1],b[q+w-1],b[q+w+1]);
+      if(v<lo-13||v>hi+13) m[y*w+x]=1; } }
+    var out=[],st=[],i; 
+    for(i=0;i<m.length;i++) if(m[i]===1){ var n=0,sx2=0,sy2=0,x0=w,x1=0,y0=h,y1=0; st.push(i); m[i]=2;
+      while(st.length){ var p=st.pop(),X=p%w,Y=(p/w)|0; n++; sx2+=X; sy2+=Y; if(X<x0)x0=X; if(X>x1)x1=X; if(Y<y0)y0=Y; if(Y>y1)y1=Y;
+        for(var a=-2;a<=2;a++) for(var c=-2;c<=2;c++){ var t=p+a*w+c; if(t>=0&&t<m.length&&m[t]===1){ m[t]=2; st.push(t); } } }
+      var bw=x1-x0+1,bh=y1-y0+1,s=Math.max(bw,bh);
+      if(n>=5&&s>=3&&s<=r*2.6&&Math.min(bw,bh)*3.2>=s) out.push({x:sx2/n-sh.x,y:sy2/n-sh.y,r:Math.sqrt(n/Math.PI),n:n,sh:sh}); }
+    return out;
+  }
+  function findPath(bg,frames,r,ball){
+    var B=frames.map(function(f){ var sh=shift(bg,f.img); return blobs(bg,f.img,sh,r); }), N=frames.length;
+    var per=N>1?(frames[N-1].t-frames[0].t)/(N-1):1/30, still=Math.max(5,Math.round(0.2/per));
+    // things that sit still for most of the clip are not the ball
+    B=B.map(function(L,i){ return L.filter(function(b){ var c=0; B.forEach(function(M){ if(M.some(function(q){return Math.hypot(q.x-b.x,q.y-b.y)<2.5;})) c++; }); return c<=still; }); });
+    var S=B.map(function(L){return L.map(function(){return {s:0,p:null,vx:0,vy:0};});}),best=null;
+    for(var i=0;i<N;i++) for(var j=0;j<B[i].length;j++){ var b=B[i][j],me=S[i][j]; me.s=1;
+      if(b.y>ball.y-r*2) { me.s=-5; continue; }
+      for(var g=1;g<=4&&i-g>=0;g++){ var T=(frames[i].t-frames[i-g].t)*30; for(var k=0;k<B[i-g].length;k++){ var a=B[i-g][k],pa=S[i-g][k]; if(pa.s<0) continue;
+        var vx=(b.x-a.x)/T,vy=(b.y-a.y)/T,sp=Math.hypot(vx,vy); if(sp>r*4) continue; if(b.r>a.r*1.5+1||b.r<a.r*0.45) continue;
+        var cost=0.25*(g-1)+Math.abs(Math.log(b.r/a.r))*0.5; if(pa.p) cost+=Math.hypot(vx-pa.vx,vy-pa.vy)/(1.2+0.25*Math.hypot(pa.vx,pa.vy))*0.35;
+        var s=pa.s+1-cost-(sp<0.35?0.5:0); if(s>me.s){ me.s=s; me.p=[i-g,k]; me.vx=vx; me.vy=vy; } } }
+      if(!best||me.s>best.s) best={s:me.s,i:i,j:j}; }
+    var path=[]; if(best){ var c=[best.i,best.j]; while(c){ var q=B[c[0]][c[1]]; path.unshift({t:frames[c[0]].t,x:q.x,y:q.y,r:q.r}); c=S[c[0]][c[1]].p; } }
+    var ext=0,n=path.length; path.forEach(function(p){ ext=Math.max(ext,Math.hypot(p.x-path[0].x,p.y-path[0].y)); });
+    // only believe it if it looks like a ball going away: covers most of the flight, really travels, and gets smaller
+    var third=Math.max(1,Math.floor(n/3)), r0=n?median(path.slice(0,third).map(function(p){return p.r;})):0, r1=n?median(path.slice(-third).map(function(p){return p.r;})):0;
+    var ok=n>=6&&n>=N*0.5&&r0>=r*0.21&&ext>r*1.6&&ext<r*16&&r1<r0*0.95&&Math.abs(path[0].x-ball.x)<r*14;
+    return {ok:ok,path:path,score:best?best.s:0,frames:N,ext:ext,r0:r0,r1:r1};
+  }
+  return {_shift:shift,_blobs:blobs,findHits:findHits,findStart:findStart,findStartVote:findStartVote,findPath:findPath,median:median};
+});
+</script>
+<script>(function(){
+  'use strict';
+  var $=function(i){return document.getElementById(i);}, E=SnapEngine, V=$('stV'), cv=$('stCv'), cx=cv.getContext('2d');
+  var S=null, busy=false, url=null, job=0, KEY='wsp_snap_timer', BALL=0.021, SOUND=375; // sound: yards per second
+  var tmp=document.createElement('canvas'), tx=tmp.getContext('2d',{willReadFrequently:true});
+
+  /* ----- exact frame times, read from the MP4/MOV index ----- */
+  async function frameTimes(file){
+    async function u8(o,n){ return new DataView(await file.slice(o,o+n).arrayBuffer()); }
+    function type(d,o){ return String.fromCharCode(d.getUint8(o),d.getUint8(o+1),d.getUint8(o+2),d.getUint8(o+3)); }
+    var o=0,moov=null;
+    while(o+8<=file.size){ var h=await u8(o,16); if(h.byteLength<8) break; var n=h.getUint32(0),t=type(h,4),hd=8; if(n===1){ n=h.getUint32(8)*4294967296+h.getUint32(12); hd=16; } if(n===0) n=file.size-o; if(n<8) break; if(t==='moov'){ if(n>6e7) return null; moov=await u8(o+hd,n-hd); break; } o+=n; }
+    if(!moov) return null;
+    function kids(a,b){ var r=[]; while(a+8<=b){ var n=moov.getUint32(a),t=type(moov,a+4); if(n<8||a+n>b) break; r.push({t:t,a:a+8,b:a+n}); a+=n; } return r; }
+    function find(a,b,p){ var c={a:a,b:b}; for(var i=0;i<p.length;i++){ c=kids(c.a,c.b).filter(function(k){return k.t===p[i];})[0]; if(!c) return null; } return c; }
+    var traks=kids(0,moov.byteLength).filter(function(k){return k.t==='trak';});
+    for(var i=0;i<traks.length;i++){ var T=traks[i],hh=find(T.a,T.b,['mdia','hdlr']); if(!hh||type(moov,hh.a+8)!=='vide') continue;
+      var mh=find(T.a,T.b,['mdia','mdhd']),v1=moov.getUint8(mh.a),ts=moov.getUint32(mh.a+(v1?20:12)), st=find(T.a,T.b,['mdia','minf','stbl','stts']),ct=find(T.a,T.b,['mdia','minf','stbl','ctts']),el=find(T.a,T.b,['edts','elst']);
+      var out=[],d=0,c=moov.getUint32(st.a+4),j,k; for(j=0;j<c;j++){ var cnt=moov.getUint32(st.a+8+j*8),del=moov.getUint32(st.a+12+j*8); for(k=0;k<cnt;k++){ out.push(d); d+=del; } }
+      if(ct){ var m=0,cc=moov.getUint32(ct.a+4); for(j=0;j<cc;j++){ var q=moov.getUint32(ct.a+8+j*8),off=moov.getInt32(ct.a+12+j*8); for(k=0;k<q&&m<out.length;k++) out[m++]+=off; } }
+      var start=0; if(el){ var ev=moov.getUint8(el.a),ne=moov.getUint32(el.a+4),p=el.a+8; for(j=0;j<ne;j++){ var mt=ev?Number(moov.getBigInt64(p+8)):moov.getInt32(p+4); if(mt>=0){ start=mt; break; } p+=ev?20:12; } }
+      out=out.map(function(x){return (x-start)/ts;}).filter(function(x){return x>=-1e-4;}).sort(function(a,b){return a-b;}); return out.length>1?out:null; }
+    return null;
+  }
+  function wait(el,ev,ms){ return new Promise(function(ok,no){ var t=setTimeout(function(){done();no(new Error('timeout '+ev));},ms); function f(){done();ok();} function b(){done();no(new Error('media'));} function done(){clearTimeout(t);el.removeEventListener(ev,f);el.removeEventListener('error',b);} el.addEventListener(ev,f);el.addEventListener('error',b); }); }
+  var last=-1;
+  async function seek(i){ // show frame i; aim inside the frame so rounding can't land on its neighbour
+    i=Math.max(0,Math.min(S.ft.length-1,i)); if(i===last) return;
+    var a=S.ft[i],b=i+1<S.ft.length?S.ft[i+1]:a+S.gap, t=Math.min(a+(b-a)*0.45,Math.max(0,V.duration-0.001));
+    var w=wait(V,'seeked',8000), shown=null;
+    // some browsers say "seeked" before the new picture is ready to copy, so also wait for the picture itself (briefly)
+    if(V.requestVideoFrameCallback) shown=new Promise(function(ok){ V.requestVideoFrameCallback(function(){ok();}); });
+    V.currentTime=t; await w; if(shown) await Promise.race([shown,new Promise(function(ok){setTimeout(ok,90);})]); last=i;
+  }
+  function grab(x,y,w,h,W,H){ // region of the video (video px) -> gray image W x H
+    if(tmp.width!==W||tmp.height!==H){ tmp.width=W; tmp.height=H; } tx.imageSmoothingQuality='high'; tx.fillStyle='#777'; tx.fillRect(0,0,W,H); tx.drawImage(V,x,y,w,h,0,0,W,H);
+    var d=tx.getImageData(0,0,W,H).data,o=new Uint8Array(W*H); for(var i=0,p=0;i<o.length;i++,p+=4) o[i]=(d[p]*77+d[p+1]*151+d[p+2]*28)>>8; return {w:W,h:H,d:o};
+  }
+  function idx(t){ var f=S.ft,a=0,b=f.length-1; while(a<b){ var m=(a+b+1)>>1; if(f[m]<=t+1e-6) a=m; else b=m-1; } return a; }
+  function show(){ cx.drawImage(V,0,0,cv.width,cv.height); }
+  function msg(a,b){ $('stAsk').textContent=a; $('stSub').textContent=b||''; }
+  function prog(p){ $('stBar').hidden=p==null; if(p!=null) $('stBar').firstElementChild.style.transform='scaleX('+p+')'; }
+  function fail(t){ $('stErr').textContent=t; $('stErr').hidden=!t; }
+  function num(id,d,lo,hi){ var v=parseFloat($(id).value); return isFinite(v)&&v>=lo&&v<=hi?v:d; }
+
+  async function open(file){
+    var my=++job; fail(''); $('stRes').hidden=true; $('stWork').hidden=true; $('stFileLbl').textContent='Opening…'; last=-1;
+    try{
+      if(url) URL.revokeObjectURL(url); url=URL.createObjectURL(file);
+      var ready=wait(V,'loadeddata',20000); V.src=url; V.load();
+      try{ var pl=V.play(); if(pl) pl.then(function(){V.pause();},function(){}); }catch(e){}
+      await ready; V.pause(); if(my!==job) return;
+      if(!V.videoWidth) throw new Error('media');
+      var ft=null; try{ ft=await frameTimes(file); }catch(e){}
+      if(!ft){ ft=[]; for(var t=0;t<V.duration;t+=1/30) ft.push(t); }
+      var pcm=null,sr=0; try{ if(file.size<5e8){ var AC=window.OfflineAudioContext||window.webkitOfflineAudioContext,ac=new AC(1,1,48000),buf=await ac.decodeAudioData(await file.arrayBuffer()); pcm=buf.getChannelData(0).slice(); sr=buf.sampleRate; } }catch(e){}
+      if(my!==job) return;
+      S={ft:ft,gap:E.median(ft.slice(1,200).map(function(x,i){return x-ft[i];})),W:V.videoWidth,H:V.videoHeight,pcm:pcm,sr:sr,hit:null};
+      var k=Math.min(1,1280/Math.max(S.W,S.H)); cv.width=Math.round(S.W*k); cv.height=Math.round(S.H*k);
+      $('stPos').max=ft.length-1; aim();
+      $('stWork').hidden=false; await go(S.at); $('stWork').scrollIntoView({block:'start'});
+    }catch(e){ if(my===job) fail(e.message==='media'||/timeout/.test(e.message)?'This browser can’t open that video. Try it in Safari on your iPhone, or in Chrome on your phone.':'Something went wrong opening that video. Try choosing it again.'); }
+    $('stFileLbl').textContent='Choose a snap video';
+  }
+  function aim(){ // land about half a second before the snap that made the loudest thud
+    var f=+$('stSlow').value,h=S.pcm?E.findHits(S.pcm,S.sr*f,0,S.pcm.length/(S.sr*f)):[]; h=h.filter(function(x){return x.t>1.0;});
+    S.at=h.length?idx(Math.max(0,h[0].t-1.6)*f):0; $('stScrub').hidden=false; $('stStage').classList.add('tap'); prog(null);
+    msg('Tap the ball','Slide to where you’re set with your hands on the ball, just before you snap.');
+  }
+  async function go(i){ i=Math.max(0,Math.min(S.ft.length-1,i)); S.at=i; $('stPos').value=i; await seek(i); show(); }
+  var want=null; async function lazy(i){ want=i; if(busy) return; busy=true; try{ while(want!=null){ var n=want; want=null; await go(n); } }catch(e){} busy=false; }
+
+  async function analyze(px,py){
+    var my=job, f=+$('stSlow').value, L=Math.max(S.W,S.H), k=1280/L, r=BALL*1280, half=Math.round(r*9), N=half*2;
+    var vt=function(i){return S.ft[i]/f;}, gap=S.gap/f; // vt = real time, even for slowed-down clips
+    $('stScrub').hidden=true; $('stStage').classList.remove('tap'); $('stRes').hidden=true; msg('Finding your first movement…',''); prog(0.02);
+    var i0=S.at, ox=px-half/k, oy=py-half/k, step=Math.max(1,Math.round((1/30)/gap));
+    function patch(){ return grab(ox,oy,N/k,N/k,N,N); }
+    async function run(a,b,st,x,y,p0,p1){ var fr=[],res=null; for(var i=a;i<=b&&i<S.ft.length;i+=st){ await seek(i); if(my!==job) throw new Error('stop'); fr.push({t:vt(i),img:patch(),i:i}); prog(p0+(p1-p0)*(i-a)/Math.max(1,b-a));
+        if(fr.length>6&&fr.length%4===0){ res=E.findStart(fr,x,y,r); if(res.ok&&fr[fr.length-1].t-res.launch>0.07) return {res:E.findStartVote(fr,x,y,r),fr:fr}; } } return {res:E.findStartVote(fr,x,y,r),fr:fr}; }
+    var near0=S.pcm?E.findHits(S.pcm,S.sr*f,vt(i0)+0.7,vt(i0)+3.4)[0]:null, lim=near0&&near0.score>3?near0.t-0.3:vt(i0)+2.5; // no point looking for the start after a loud hit
+    var A=await run(i0,idx(lim*f),step,half,half,0.02,0.3), st=A.res;
+    if(!st.ok&&lim<vt(i0)+2.6){ A=await run(i0,idx((vt(i0)+3)*f),step,half,half,0.1,0.35); st=A.res; } // that loud noise wasn't the hit
+    if(st.ok&&step>1){ var a=Math.max(i0,idx((st.launch-0.3)*f)),near=st.track[0]; st.track.forEach(function(p){ if(Math.abs(p.t-vt(a))<Math.abs(near.t-vt(a))) near=p; });
+      var B=await run(a,idx((st.launch+0.09)*f),1,near.x,near.y,0.3,0.55); if(B.res.ok) st=B.res; }
+    var R={f:f,ball:{x:px,y:py},path:null,alts:[],auto:true,ok0:st.ok,loose:st.loose,snd:false};
+    R.t0=st.ok?st.t:vt(i0); var delay=(num('stDist',14,5,20)+num('stCam',5,0,30))/SOUND;
+    var hits=S.pcm?E.findHits(S.pcm,S.sr*f,R.t0+0.4+delay,R.t0+1.7+delay):[];
+    if(st.ok&&hits.length&&hits[0].score>2){ R.snd=true; R.t1=hits[0].t-delay; R.alts=hits.slice(1,4).filter(function(h){return h.score>hits[0].score*0.55;}).map(function(h){return h.t-delay;}); }
+    else R.t1=Math.min(vt(S.ft.length-1),R.t0+1.0);
+    if(st.ok){ msg('Following the ball…',''); var q=960/L,w=Math.round(S.W*q),h=Math.round(S.H*q),full=function(){return grab(0,0,S.W,S.H,w,h);};
+      await seek(idx(R.t0*f)-1); var bg=full(),F=[],e=idx(R.t1*f),b=idx((R.t0+0.27)*f),ps=Math.max(1,Math.round((1/60)/gap));
+      for(var i=b;i<=e;i+=ps){ await seek(i); if(my!==job) throw new Error('stop'); F.push({t:vt(i),img:full()}); prog(0.55+0.4*(i-b)/Math.max(1,e-b)); }
+      if(F.length>6){ var P=E.findPath(bg,F,BALL*960,{x:px*q,y:py*q}); if(P.ok) R.path=P.path.map(function(p){return {t:p.t,x:p.x/q,y:p.y/q,r:p.r/q};}); } }
+    prog(1); S.R=R; await draw(); prog(null); if(!st.ok){ $('stScrub').hidden=false; $('stStage').classList.add('tap'); }
+    msg(st.ok?'Check the two moments below':'I couldn’t follow that one. Tap the ball again',R.path?'The line is the ball’s path.':''); $('stRes').hidden=false; $('stRes').scrollIntoView({block:'nearest'});
+  }
+  function crop(c,x,y,s){ var g=c.getContext('2d'); g.fillStyle='#000'; g.fillRect(0,0,300,300); g.drawImage(V,x-s/2,y-s/2,s,s,0,0,300,300); }
+  async function draw(){
+    var R=S.R,L=Math.max(S.W,S.H),i0=idx((R.t0+S.gap/R.f*0.5)*R.f),i1=idx((R.t1+S.gap/R.f*0.5)*R.f),k=cv.width/S.W;
+    await seek(i0); crop($('stC0'),R.ball.x,R.ball.y,L*0.15); await seek(i1); show();
+    var end=R.path?R.path[R.path.length-1]:null; if(end) crop($('stC1'),end.x,end.y,L*0.15); else crop($('stC1'),S.W/2,S.H/2,Math.min(S.W,S.H));
+    if(R.path){ cx.lineWidth=Math.max(3,cv.width/220); cx.lineJoin='round'; cx.strokeStyle='#ffd23f'; cx.beginPath(); R.path.forEach(function(p,i){ cx[i?'lineTo':'moveTo'](p.x*k,p.y*k); }); cx.stroke(); }
+    var T=R.t1-R.t0,d=num('stDist',14,5,20),std=0.75*d/15,g=S.gap/R.f,m=Math.max(0.01,Math.round((g*0.6+0.012)*100)/100); R.T=T; R.d=d; R.m=m;
+    $('stTm').textContent=T>0?T.toFixed(2):'–';
+    $('stFacts').textContent=T>0?'Give or take '+m.toFixed(2)+' s · '+(d*3/T*0.681818).toFixed(0)+' mph average over '+d+' yards · goal at this distance: under about '+std.toFixed(2)+' s':'The hit has to come after the first movement.';
+    var w=''; if(!R.ok0) w='I couldn’t see the ball start moving, so this time isn’t real yet. Slide to where you’re set and tap the middle of the ball, or set both moments with the buttons.';
+    else if(!R.snd) w='I couldn’t hear a clear hit, so the second moment is a guess. Move it to the frame where the ball hits.';
+    else if(R.auto&&R.loose) w='The start was hard to read. Check that the first picture is the moment the ball begins to move.';
+    else if(R.auto&&(R.alts.length||T<0.5||T>1.35)) w=T>1.35?'That’s long for a snap. If the video plays in slow motion, change “Video speed” and tap the ball again.':'I heard more than one possible hit. Check that the second picture shows the ball at the target.';
+    else if(g>0.02) w='Normal-speed video limits how exact this can be. Film in 240 fps slo-mo for a tighter time.';
+    $('stFlag').textContent=w||(R.auto?'Clear start and a clear hit.':'Using the moments you set.'); $('stFlag').className='flag'+(w?'':' ok');
+    $('stAlts').textContent=''; if(R.auto) R.alts.forEach(function(t){ var b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent='Use hit at '+(t-R.t0).toFixed(2)+' s'; b.onclick=function(){ R.t1=t; R.auto=false; redraw(); }; $('stAlts').appendChild(b); });
+    can();
+  }
+  async function redraw(){ if(busy) return; busy=true; try{ await draw(); }catch(e){} busy=false; }
+  function can(){ $('stSave').disabled=!(S&&S.R&&S.R.T>0&&S.hit!=null); Array.prototype.forEach.call(document.querySelectorAll('#lab-snap [data-hit]'),function(b){ b.setAttribute('aria-pressed',String(S&&S.hit===(b.dataset.hit==='1'))); }); }
+
+  $('stFile').addEventListener('change',function(){ var f=this.files[0]; this.value=''; if(f) open(f); });
+  $('stPos').addEventListener('input',function(){ lazy(+this.value); }); $('stBack').onclick=function(){ if(S) lazy(S.at-1); }; $('stFwd').onclick=function(){ if(S) lazy(S.at+1); };
+  cv.addEventListener('click',async function(e){ if(!S||!$('stStage').classList.contains('tap')) return; var b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*S.W,y=(e.clientY-b.top)/b.height*S.H; for(var n=0;busy&&n<100;n++) await new Promise(function(o){setTimeout(o,50);}); if(busy||!$('stStage').classList.contains('tap')) return; busy=true; S.hit=null;
+    cx.lineWidth=4; cx.strokeStyle='#ffd23f'; cx.beginPath(); cx.arc(x*cv.width/S.W,y*cv.height/S.H,BALL*Math.max(cv.width,cv.height)*1.25,0,7); cx.stroke();
+    try{ await analyze(x,y); }catch(err){ if(err.message!=='stop'){ aim(); msg('That didn’t work. Tap the ball again','If it keeps failing, reload the page and try a shorter clip.'); } } busy=false; });
+  Array.prototype.forEach.call(document.querySelectorAll('#lab-snap [data-n]'),function(b){ b.onclick=function(){ if(busy||!S||!S.R) return; var p=b.dataset.n.split(','),R=S.R,k=p[0]==='0'?'t0':'t1',i=idx((R[k]+S.gap/R.f*0.5)*R.f)+ +p[1]; i=Math.max(0,Math.min(S.ft.length-1,i)); R[k]=S.ft[i]/R.f; R.auto=false; if(k==='t0') R.ok0=true; else R.snd=true; redraw(); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('#lab-snap [data-hit]'),function(b){ b.onclick=function(){ if(S){ S.hit=b.dataset.hit==='1'; can(); } }; });
+  $('stAgain').onclick=function(){ if(!S||busy) return; S.hit=null; S.R=null; $('stRes').hidden=true; busy=true; aim(); go(S.at).catch(function(){}).then(function(){busy=false;}); $('stPick').scrollIntoView(); };
+  $('stDist').addEventListener('change',function(){ if(S&&S.R) redraw(); list(); });
+  $('stSlow').addEventListener('change',function(){ if(S&&!busy){ S.R=null; S.hit=null; $('stRes').hidden=true; aim(); lazy(S.at); } });
+
+  function load(){ try{ var a=JSON.parse(localStorage.getItem(KEY)); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+  var log=load(); function store(){ try{ localStorage.setItem(KEY,JSON.stringify(log)); return true; }catch(e){ return false; } }
+  $('stSave').onclick=function(){ var R=S.R,d=new Date(); log.unshift({id:Date.now(),date:d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),time:Math.round(R.T*1000)/1000,margin:R.m,yards:R.d,hit:S.hit,by:R.auto?'auto':'adjusted'}); var ok=store(); S.hit=null; can(); $('stSave').disabled=true; $('stFlag').className='flag'+(ok?' ok':''); $('stFlag').textContent=ok?'Saved.':'This browser won’t keep saved snaps. Write this one down.'; list(); };
+  function list(){ var d=num('stDist',14,5,20),a=log.filter(function(r){return r.yards===d;}),l=a.slice(0,10); $('stSB').textContent=a.length?Math.min.apply(null,a.map(function(r){return r.time;})).toFixed(2):'–'; $('stSA').textContent=l.length?(l.reduce(function(s,r){return s+r.time;},0)/l.length).toFixed(2):'–'; $('stSH').textContent=a.length?Math.round(a.filter(function(r){return r.hit;}).length/a.length*100)+'%':'–';
+    $('stNone').hidden=!!log.length; $('stCsv').hidden=!log.length; var u=$('stLog'); u.textContent=''; log.slice(0,50).forEach(function(r){ var li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span'),x=document.createElement('button'); b.textContent=r.time.toFixed(2)+' s'; s.textContent=(r.hit?'Hit':'Miss')+' · '+r.yards+' yd · '+r.date; x.className='x'; x.type='button'; x.textContent='Delete'; x.setAttribute('aria-label','Delete the '+r.time.toFixed(2)+' second snap'); x.onclick=function(){ if(x.dataset.sure){ log=log.filter(function(q){return q.id!==r.id;}); store(); list(); } else { x.dataset.sure=1; x.textContent='Delete this snap?'; } }; li.append(b,s,x); u.appendChild(li); }); }
+  $('stCsv').onclick=function(){ var t='date,time_s,margin_s,yards,hit,read\n'+log.map(function(r){return [r.date,r.time,r.margin,r.yards,r.hit?'hit':'miss',r.by].join(',');}).join('\n'),a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'})); a.download='wsp-snaps.csv'; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},2000); };
+  ['dist','cam'].forEach(function(k){ try{ var v=localStorage.getItem('wsp_snap_'+k); if(v) $('st'+k[0].toUpperCase()+k.slice(1)).value=v; }catch(e){} $('st'+k[0].toUpperCase()+k.slice(1)).addEventListener('change',function(){ try{ localStorage.setItem('wsp_snap_'+k,this.value); }catch(e){} }); });
+  list(); window.__snap={state:function(){return S;},frameTimes:frameTimes};
+})();
+</script>
+<script>/* Kick Lab and Punt Lab: tap-to-log, saved on this device. */
+(function(){
+  'use strict';
+  var $=function(i){return document.getElementById(i);}, FILES=true;
+  function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; }
+  function pct(a,b){ return b?Math.round(a/b*100)+'%':'–'; }
+  function avg(a){ return a.length?Math.round(a.reduce(function(s,r){return s+r.yards;},0)/a.length):null; }
+  var LABS={
+    kick:{ key:'wsp_kick_log', h1:'Kick Lab', lede:'Log every field goal: how far, from where, and did you make it.', min:10,max:75,start:30, dist:'How far? (yards)', save:'Save kick', list:'Your kicks', none:'Your saved kicks show up here.',
+      asks:[['spot','Where from?',['Left hash','Middle','Right hash'],true],['made','Did you make it?',['Made','Missed'],false]],
+      stats:function(a){ var m=a.filter(function(r){return r.made==='Made';}); return [['Made',m.length+'/'+a.length],['Make rate',pct(m.length,a.length)],['Longest',m.length?Math.max.apply(null,m.map(function(r){return r.yards;}))+' yd':'–']]; },
+      split:function(a){ function row(n,b){ return [n,b.length?b.filter(function(r){return r.made==='Made';}).length+' of '+b.length:'–',pct(b.filter(function(r){return r.made==='Made';}).length,b.length)]; }
+        return {head:['','Made','Rate'],rows:['Left hash','Middle','Right hash'].map(function(s){return row(s,a.filter(function(r){return r.spot===s;}));}).concat([['Under 30 yd',0,29],['30–39 yd',30,39],['40–49 yd',40,49],['50+ yd',50,999]].map(function(b){return row(b[0],a.filter(function(r){return r.yards>=b[1]&&r.yards<=b[2];}));}))}; },
+      line:function(r){ return [r.yards+' yd '+r.made.toLowerCase(),r.spot]; } },
+    punt:{ key:'wsp_punt_log', h1:'Punt Lab', lede:'Log every punt: how far, which way, what style, and how it spun.', min:5,max:90,start:40, dist:'How far? (yards)', save:'Save punt', list:'Your punts', none:'Your saved punts show up here.',
+      asks:[['dir','Which direction?',['Left','Middle','Right'],true],['style','What style?',['Traditional','Rugby'],true],['spiral','How was the spiral?',['Tight','Wobbly','None'],false]],
+      stats:function(a){ return [['Average',a.length?avg(a)+' yd':'–'],['Longest',a.length?Math.max.apply(null,a.map(function(r){return r.yards;}))+' yd':'–'],['Tight spirals',pct(a.filter(function(r){return r.spiral==='Tight';}).length,a.length)]]; },
+      split:function(a){ function row(n,b){ return [n,String(b.length),b.length?avg(b)+' yd':'–',pct(b.filter(function(r){return r.spiral==='Tight';}).length,b.length)]; }
+        return {head:['','Punts','Average','Tight'],rows:['Traditional','Rugby'].map(function(s){return row(s,a.filter(function(r){return r.style===s;}));}).concat(['Left','Middle','Right'].map(function(s){return row(s,a.filter(function(r){return r.dir===s;}));}))}; },
+      line:function(r){ return [r.yards+' yd',r.dir+' · '+r.style+' · '+(r.spiral==='None'?'No spiral':r.spiral)]; } }
+  };
+  Object.keys(LABS).forEach(function(k){
+    var L=LABS[k],root=$('lab-'+k),pick={},log=[]; try{ var j=JSON.parse(localStorage.getItem(L.key)); if(Array.isArray(j)) log=j; }catch(e){}
+    function store(){ try{ localStorage.setItem(L.key,JSON.stringify(log)); return true; }catch(e){ return false; } }
+    var c=el('section','card'),q=el('label','q',L.dist),n=el('div','num'),dn=el('button','btn step','−'),up=el('button','btn step','+'),inp=el('input');
+    inp.id=k+'Yds'; q.htmlFor=inp.id; inp.type='number'; inp.inputMode='numeric'; inp.min=L.min; inp.max=L.max; inp.value=log.length?log[0].yards:L.start;
+    [[dn,-1,'One yard shorter'],[up,1,'One yard longer']].forEach(function(b){ b[0].type='button'; b[0].setAttribute('aria-label',b[2]); b[0].onclick=function(){ var v=parseInt(inp.value,10); inp.value=Math.max(L.min,Math.min(L.max,(isFinite(v)?v:L.start)+b[1])); can(); }; });
+    n.append(dn,inp,up); c.append(q,n);
+    var sets=L.asks.map(function(a){ var id=k+'-'+a[0],t=el('p','q',a[1]),g=el('div','seg'); t.id=id; g.setAttribute('role','group'); g.setAttribute('aria-labelledby',id);
+      if(a[3]&&log.length) pick[a[0]]=log[0][a[0]];
+      a[2].forEach(function(o){ var b=el('button','btn',o); b.type='button'; b.onclick=function(){ pick[a[0]]=o; paint(); can(); }; g.append(b); }); c.append(t,g); return {k:a[0],g:g}; });
+    var sv=el('button','btn main wide',L.save),st=el('p','said'); sv.type='button'; st.setAttribute('role','status'); c.append(sv,st); root.append(c);
+    var h=el('section','card'),h2=el('h2','',L.list),S=el('div','stats'),T=el('table','split'),no=el('p','sub',L.none),U=el('ul','log'),X=el('button','x','Download as a spreadsheet file'); X.type='button'; h.append(h2,S,T,no,U,X,el('p','fine','Saved on this device only.')); root.append(h);
+    function yards(){ var v=Number(inp.value); return inp.value!==''&&Number.isInteger(v)&&v>=L.min&&v<=L.max?v:null; }
+    function paint(){ sets.forEach(function(s){ Array.prototype.forEach.call(s.g.children,function(b){ b.setAttribute('aria-pressed',String(pick[s.k]===b.textContent)); }); }); }
+    function can(){ sv.disabled=yards()==null||L.asks.some(function(a){return !pick[a[0]];}); if(yards()==null) st.textContent='Enter a whole number from '+L.min+' to '+L.max+' yards.'; else if(/^Enter/.test(st.textContent)) st.textContent=''; }
+    inp.oninput=can;
+    sv.onclick=function(){ var d=new Date(),r={id:Date.now(),date:d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),yards:yards()}; L.asks.forEach(function(a){ r[a[0]]=pick[a[0]]; if(!a[3]) delete pick[a[0]]; }); log.unshift(r); var ok=store(); paint(); can(); list();
+      var t=L.line(r); st.textContent=(ok?'Saved: ':'This browser won’t keep it after you close the page: ')+t[0]+', '+t[1].toLowerCase()+'. '; var u=el('button','x','Undo'); u.type='button'; u.onclick=function(){ log=log.filter(function(z){return z!==r;}); store(); list(); st.textContent='Removed.'; }; st.append(u); };
+    function list(){ S.textContent=''; L.stats(log).forEach(function(s){ var d=el('div'); d.append(el('span','',s[0]),el('b','',s[1])); S.append(d); });
+      no.hidden=!!log.length; T.hidden=!log.length; X.hidden=!FILES||!log.length; T.textContent=''; var p=L.split(log),hr=el('tr'); p.head.forEach(function(x){ var th=el('th','',x); th.scope='col'; hr.append(th); }); T.append(hr); p.rows.forEach(function(r){ var tr=el('tr'); r.forEach(function(x,i){ var z=el(i?'td':'th','',x); if(!i) z.scope='row'; tr.append(z); }); T.append(tr); });
+      U.textContent=''; log.slice(0,50).forEach(function(r){ var t=L.line(r),li=el('li'),x=el('button','x','Delete'); x.type='button'; x.setAttribute('aria-label','Delete '+t[0]+', '+t[1]); x.onclick=function(){ if(x.dataset.sure){ log=log.filter(function(z){return z!==r;}); store(); st.textContent=''; list(); } else { x.dataset.sure=1; x.textContent='Delete this one?'; } }; li.append(el('b','',t[0]),el('span','',t[1]),x); U.append(li); }); }
+    X.onclick=function(){ var f=['date','yards'].concat(L.asks.map(function(a){return a[0];})),a=el('a'); a.href=URL.createObjectURL(new Blob([f.join(',')+'\n'+log.map(function(r){return f.map(function(z){return r[z];}).join(',');}).join('\n')],{type:'text/csv'})); a.download='wsp-'+k+'s.csv'; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},2000); };
+    paint(); can(); list();
+  });
+})();
+</script>
 <script>
 (function(){
   function $(id){ return document.getElementById(id); }
@@ -969,7 +1308,7 @@
       drill('9. Directional Punts','4x4','Alternate between left, middle, and right targets.'),
       drill('10. Coffin-Corner Drill','5x3','Aim toward a designated sideline target while controlling distance.'),
       drill('11. Pressure Punt Drill','5x2','Treat each rep like a game situation: one opportunity, full routine, reset, repeat.'),
-      drill('12. Snap-to-Punt Game Drill','5 rounds','Simulate the entire operation: snap, catch, approach, punt, recover and reset. Time the operation in Punt Lab.')]}
+      drill('12. Snap-to-Punt Game Drill','5 rounds','Simulate the entire operation: snap, catch, approach, punt, recover and reset. Log each punt in Punt Lab.')]}
   };
   var specialties = {
     snap:{ name:'Long Snapping', short:'SNAP', plural:'Snaps', block:function(){ return snapBlockHtml(); } },
@@ -1202,115 +1541,22 @@
   $('changeSpecialtyBtn').addEventListener('click', showSpecialtyPickerView);
   renderMaxGrid();
 
-  // ================= SNAP LAB =================
-  // Reference lines come from the WSP research report. They are coaching standards, not validated benchmarks.
-  var labTypes = {
-    puntSnap:{ label:'Punt snap', std:0.75, ref:'Coaching standard from 15 yd: under 0.75 s (Chris Rubio). Elite college snappers are reported around 0.6–0.67 s. Hand-timed, not validated.', hitQ:'Hit the target zone?', hint:'Mid-thigh to waist on the kicking-leg side.' },
-    fgSnap:{ label:'FG / PAT snap', std:null, ref:'No published benchmark for the FG snap by itself. Track your own trend and consistency.', hitQ:'Hit the target zone?', hint:'Into the holder’s hands where he wants it.' },
-    puntOp:{ label:'Punt operation', std:2.0, ref:'Snap to foot. Coaching standard: under 2.0 s. NFL punts reported around 1.8–2.0 s.', hitQ:'Clean operation?', hint:'No bobble, and the punt got off.' },
-    fgOp:{ label:'FG / PAT operation', std:null, refVal:1.2, ref:'Snap to foot. NFL operations reported around 1.2 s (Scouting Academy). A reference point, not a pass/fail line.', hitQ:'Made the kick?', hint:'Count it only if it went through.' },
-    koHang:{ label:'Kickoff hang time', std:null, ref:'Foot to landing or catch. There is no pass/fail line because the right hang time depends on the kick. For context, NFL kicks landing between the 10 and the goal line averaged 3.98 s in 2023 and 3.48 s in 2025 as kickers went lower (PFF).', hitQ:'Landed where you aimed?', hint:'Your target spot for this kick.' },
-    puntCatch:{ label:'Catch to punt', std:1.3, ref:'Catch to foot. The Kicking Coach’s D1 prospect benchmark is 1.15–1.3 s. Hand-timed, not validated.', hitQ:'Clean catch?', hint:'Caught without a bobble.' },
-    puntHang:{ label:'Punt hang time', stdUp:4.7, ref:'Foot to catch or landing. The Kicking Coach’s D1 prospect benchmark is 4.7 s or more; NFL punters aim for about 4.5–5.0 s (Scouting Academy). Coaching numbers, not validated.', hitQ:'Landed where you aimed?', hint:'Your target area for this punt.' }
-  };
-  var LAB_BY_SPEC = { snap:['puntSnap','fgSnap','puntOp','fgOp'], kick:['fgOp','koHang'], punt:['puntOp','puntCatch','puntHang'] };
-  var labState = { type:'puntSnap', hit:null };
-  var LAB_RANGE = { puntSnap:[0.4,1.5], fgSnap:[0.2,1.2], puntOp:[1.2,3.0], fgOp:[0.8,2.5], koHang:[1.5,6.0], puntCatch:[0.5,2.5], puntHang:[1.5,6.5] };
-  (function(){ var f = load('wsp_fps', null); if (f) $('labFps').value = f; $('labFps').addEventListener('change', function(){ store('wsp_fps', $('labFps').value); }); })();
-  var labLog = load('wsp_snaplog', []);
-  if (!Array.isArray(labLog)) labLog = [];
-  var labTypeEl = $('labType');
-  function buildLabTypes(){
-    var keys = LAB_BY_SPEC[currentSpecialty || 'snap'];
-    if (keys.indexOf(labState.type) < 0) labState.type = keys[0];
-    labTypeEl.innerHTML = '';
-    keys.forEach(function(k){
-      var b = document.createElement('button'); b.type = 'button'; b.textContent = labTypes[k].label; b.setAttribute('data-type', k);
-      b.addEventListener('click', function(){ labState.type = k; syncSeg(); computeLab(); });
-      labTypeEl.appendChild(b);
+  // ================= LABS =================
+  // Snap, Kick and Punt Lab run from their own scripts at the end of the page; this shows the one for the current position.
+  function renderLab(){ var spec = currentSpecialty || 'snap'; ['snap','kick','punt'].forEach(function(k){ $('lab-' + k).hidden = k !== spec; }); }
+  // Reps saved by the earlier frame-count timer stay on the device: offer them as a download instead of dropping them.
+  (function(){
+    var old = load('wsp_snaplog', []);
+    if (!Array.isArray(old) || !old.length) return;
+    var NAMES = { puntSnap:'Punt snap', fgSnap:'FG / PAT snap', puntOp:'Punt operation', fgOp:'FG / PAT operation', koHang:'Kickoff hang time', puntCatch:'Catch to punt', puntHang:'Punt hang time' };
+    $('labOldN').textContent = old.length + (old.length === 1 ? ' timed rep' : ' timed reps');
+    $('labOld').hidden = false;
+    $('labOldCsv').addEventListener('click', function(){
+      var lines = ['date,type,time_s,frames,fps,target_hit,note'].concat(old.map(function(r){ return [r.date, NAMES[r.type] || r.type, r.time, r.frames, r.fps, r.hit ? 'yes' : 'no', '"' + String(r.note || '').replace(/"/g, '""') + '"'].join(','); }));
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], {type:'text/csv'})); a.download = 'wsp-earlier-timed-reps.csv'; document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
     });
-    labFilter.innerHTML = keys.map(function(k){ return '<option value="' + k + '">' + labTypes[k].label + '</option>'; }).join('');
-    labFilter.value = labState.type;
-  }
-  Array.prototype.forEach.call($('labHit').children, function(b){
-    b.addEventListener('click', function(){ labState.hit = b.getAttribute('data-hit') === '1'; syncSeg(); computeLab(false); });
-  });
-  function syncSeg(){
-    Array.prototype.forEach.call(labTypeEl.children, function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-type') === labState.type ? 'true' : 'false'); });
-    Array.prototype.forEach.call($('labHit').children, function(b){ b.setAttribute('aria-pressed', (b.getAttribute('data-hit') === '1') === labState.hit ? 'true' : 'false'); });
-    $('labHitLabel').textContent = labTypes[labState.type].hitQ; $('labHitHint').textContent = labTypes[labState.type].hint;
-  }
-  function computeLab(showErr){
-    var fps = parseFloat($('labFps').value), s = $('labStart').value, e = $('labEnd').value;
-    var err = $('labErr'); err.hidden = true;
-    var t = labTypes[labState.type];
-    if (s === '' || e === ''){ $('labTime').textContent = '—'; $('labMeta').textContent = t.ref; $('labSave').disabled = true; return null; }
-    var frames = parseFloat(e) - parseFloat(s);
-    if (!(frames > 0)){ if (showErr !== false){ err.textContent = 'Stop frame has to come after the start frame.'; err.hidden = false; } $('labTime').textContent = '—'; $('labSave').disabled = true; return null; }
-    var time = frames / fps, res = 1 / fps;
-    var R = LAB_RANGE[labState.type];
-    if (R && (time < R[0] || time > R[1])){
-      if (showErr !== false){ err.textContent = t.label + ': ' + time.toFixed(3) + ' s looks off. Check the frame numbers and the frame rate.'; err.hidden = false; }
-      $('labTime').textContent = time.toFixed(3) + ' s'; $('labMeta').textContent = 'Outside the usual range for this (' + R[0] + '–' + R[1] + ' s), so it can’t be saved. Usually a typo or the wrong frame rate.'; $('labSave').disabled = true; return null;
-    }
-    var verdict = '';
-    if (t.stdUp){ verdict = time >= t.stdUp ? '<span class="verdict good">' + t.stdUp.toFixed(1) + ' s or more</span>' : '<span class="verdict slow">Under ' + t.stdUp.toFixed(1) + ' s</span>'; }
-    else if (t.std){ verdict = time < t.std ? '<span class="verdict good">Under ' + t.std.toFixed(2) + ' s</span>' : '<span class="verdict slow">Over ' + t.std.toFixed(2) + ' s</span>'; }
-    else if (t.refVal){ verdict = '<span class="verdict ref">' + (time - t.refVal >= 0 ? '+' : '') + (time - t.refVal).toFixed(2) + ' s vs 1.2 ref</span>'; }
-    $('labTime').innerHTML = time.toFixed(3) + ' s';
-    $('labMeta').innerHTML = (verdict ? verdict + '<br>' : '') + frames + ' frames at ' + fps + ' fps · accurate to about ±' + res.toFixed(3) + ' s. ' + esc(t.ref);
-    $('labSave').disabled = (labState.hit === null);
-    $('labSaved').textContent = labState.hit === null ? 'Pick Yes or No to save.' : '';
-    return { time: time, frames: frames, fps: fps };
-  }
-  ['labFps','labStart','labEnd'].forEach(function(id){ $(id).addEventListener('input', function(){ computeLab(false); }); $(id).addEventListener('change', function(){ computeLab(true); }); $(id).addEventListener('blur', function(){ computeLab(true); }); });
-  $('labSave').addEventListener('click', function(){
-    var r = computeLab(); if (!r) return;
-    labLog.unshift({ id: Date.now(), date: localDate(), type: labState.type, fps: r.fps, frames: r.frames, time: Math.round(r.time * 1000) / 1000, hit: labState.hit, note: $('labNote').value.trim().slice(0,80) });
-    store('wsp_snaplog', labLog);
-    labState.hit = null; syncSeg();
-    $('labStart').value = ''; $('labEnd').value = ''; $('labNote').value = '';
-    computeLab(); $('labFilter').value = labState.type; renderLabLog();
-    $('labSaved').textContent = 'Saved.'; setTimeout(function(){ $('labSaved').textContent = ''; }, 1800);
-  });
-  function localDate(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
-  var labFilter = $('labFilter');
-  labFilter.innerHTML = Object.keys(labTypes).map(function(k){ return '<option value="' + k + '">' + labTypes[k].label + '</option>'; }).join('');
-  labFilter.addEventListener('change', renderLabLog);
-  function sd(arr){ if (arr.length < 2) return null; var m = arr.reduce(function(a,b){return a+b;},0)/arr.length; return Math.sqrt(arr.reduce(function(a,b){ return a + (b-m)*(b-m); },0)/(arr.length-1)); }
-  function renderLabLog(){
-    var type = labFilter.value, rows = labLog.filter(function(r){ return r.type === type; });
-    var times = rows.map(function(r){ return r.time; });
-    var n = rows.length, mean = n ? times.reduce(function(a,b){return a+b;},0)/n : null, best = n ? Math.min.apply(null, times) : null;
-    var dev = sd(times), hits = rows.filter(function(r){ return r.hit; }).length;
-    var last10 = times.slice(0,10), mean10 = last10.length ? last10.reduce(function(a,b){return a+b;},0)/last10.length : null;
-    function stat(k, v){ return '<div class="stat"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>'; }
-    $('labStats').innerHTML = stat('Reps logged', n) + stat('Average', mean != null ? mean.toFixed(3) + ' s' : '—') + stat('Last 10 avg', mean10 != null ? mean10.toFixed(3) + ' s' : '—') +
-      stat('Best', best != null ? best.toFixed(3) + ' s' : '—') + stat('Spread (SD)', dev != null ? '±' + dev.toFixed(3) + ' s' : '—') + stat('Target hit', n ? Math.round(hits / n * 100) + '%' : '—');
-    if (!n){ $('labTableWrap').innerHTML = '<p class="placeholder-note" style="margin-bottom:12px;">No ' + labTypes[type].label.toLowerCase() + ' reps logged yet. Your average, best time, and spread show up here after the first one.</p><button class="btn btn-ghost btn-sm" type="button" id="labFirst">Log your first rep</button>'; $('labFirst').addEventListener('click', function(){ $('labStart').focus(); $('labStart').scrollIntoView({block:'center'}); }); return; }
-    $('labTableWrap').innerHTML = '<table class="strength-table"><thead><tr><th>Date</th><th>Time</th><th>Frames</th><th>Target</th><th>Note</th><th></th></tr></thead><tbody>' +
-      rows.map(function(r){ return '<tr><td class="mono">' + esc(r.date) + '</td><td class="mono" style="color:var(--accent)">' + r.time.toFixed(3) + ' s</td><td class="mono">' + r.frames + ' @ ' + r.fps + '</td><td class="' + (r.hit ? 'hit-yes' : 'hit-no') + '">' + (r.hit ? 'Hit' : 'Miss') + '</td><td class="note">' + esc(r.note) + '</td><td><button class="del-btn" type="button" data-del="' + r.id + '" aria-label="Delete rep">Delete</button></td></tr>'; }).join('') + '</tbody></table>';
-    Array.prototype.forEach.call($('labTableWrap').querySelectorAll('[data-del]'), function(b){
-      b.addEventListener('click', function(){
-        var id = Number(b.getAttribute('data-del')), rec = labLog.filter(function(r){ return r.id === id; })[0]; if (!rec) return;
-        var cell = b.parentNode;
-        cell.innerHTML = '<span style="display:inline-flex;gap:6px;flex-wrap:wrap;"><button class="del-btn" type="button" data-yes>Delete ' + rec.time.toFixed(3) + ' s rep</button><button class="del-btn" type="button" data-no>Keep</button></span>';
-        var no = cell.querySelector('[data-no]'), yes = cell.querySelector('[data-yes]');
-        no.focus();
-        no.addEventListener('click', renderLabLog);
-        cell.addEventListener('keydown', function(e){ if (e.key === 'Escape') renderLabLog(); });
-        yes.addEventListener('click', function(){ labLog = labLog.filter(function(r){ return r.id !== id; }); store('wsp_snaplog', labLog); renderLabLog(); });
-      });
-    });
-  }
-  $('labExport').addEventListener('click', function(){
-    if (!labLog.length){ alert('Nothing to export yet.'); return; }
-    var lines = ['date,type,time_s,frames,fps,target_hit,note'].concat(labLog.map(function(r){ return [r.date, labTypes[r.type] ? labTypes[r.type].label : r.type, r.time, r.frames, r.fps, r.hit ? 'yes' : 'no', '"' + String(r.note || '').replace(/"/g,'""') + '"'].join(','); }));
-    var blob = new Blob([lines.join('\n')], {type:'text/csv'});
-    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'wsp-snap-log.csv'; document.body.appendChild(a); a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
-  });
-  function renderLab(){ buildLabTypes(); syncSeg(); computeLab(); renderLabLog(); }
+  })();
 
   // ================= RESEARCH =================
   // Every claim is tagged with a kind (what sort of claim) and a source grade (A–D).
@@ -1678,15 +1924,9 @@
   };
   var LAB_NAME = { snap:'Snap Lab', kick:'Kick Lab', punt:'Punt Lab' };
   var LAB_INTRO = {
-    snap:'Hand-timed snaps are unreliable. Film at 120 fps or higher, step through frame by frame, and enter two frame numbers. The app does the math and keeps your log.',
-    kick:'Stopwatch operation and hang times are unreliable. Film at 120 fps or higher, step through frame by frame, and enter two frame numbers. The app does the math and keeps your log.',
-    punt:'Stopwatch operation, get-off, and hang times are unreliable. Film at 120 fps or higher, step through frame by frame, and enter two frame numbers. The app does the math and keeps your log.'
-  };
-  var FPS_LI = '<li><b>Frame rate:</b> use slow-mo mode. At 240 fps each frame is about 0.004 s; at 30 fps it’s about 0.033 s.</li>';
-  var LAB_HOW = {
-    snap:'<li><b>Distance:</b> measure it. 15 yards for punt snaps, the holder’s actual depth for field goals.</li><li><b>Start frame:</b> the first frame the ball moves.</li><li><b>Stop frame:</b> the first frame the ball touches the catcher’s hands (or, for operation time, the kicker’s foot).</li>' + FPS_LI,
-    kick:'<li><b>FG / PAT operation:</b> start on the first frame the ball moves at the snap; stop on the first frame your foot touches the ball.</li><li><b>Kickoff hang time:</b> start on foot contact; stop on the first frame the ball lands or is caught. Film from the side so both ends are in frame.</li>' + FPS_LI,
-    punt:'<li><b>Punt operation:</b> start on the first frame the ball moves at the snap; stop on foot contact.</li><li><b>Catch to punt:</b> start on the first frame the ball touches your hands; stop on foot contact.</li><li><b>Hang time:</b> start on foot contact; stop on the first frame the ball is caught or lands.</li>' + FPS_LI
+    snap:'Pick a video of one snap and tap the ball. You get your time from first movement to the hit.',
+    kick:'Log every field goal: how far, from where, and did you make it.',
+    punt:'Log every punt: how far, which way, what style, and how it spun.'
   };
   var SNAP_IMG = null;
   function applyTheme(){
@@ -1701,7 +1941,6 @@
     Array.prototype.forEach.call(document.querySelectorAll('.lab-name'), function(el){ el.textContent = LAB_NAME[spec]; });
     $('labTitle').textContent = LAB_NAME[spec];
     $('labIntro').textContent = LAB_INTRO[spec];
-    $('labHow').innerHTML = LAB_HOW[spec];
     Array.prototype.forEach.call(document.querySelectorAll('[data-pos]'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-pos') === spec ? 'true' : 'false'); });
     Array.prototype.forEach.call(document.querySelectorAll('.home-card[data-pick]'), function(c){ c.classList.toggle('active', c.getAttribute('data-pick') === currentSpecialty); });
     renderLab();
