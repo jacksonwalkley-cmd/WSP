@@ -100,12 +100,6 @@
   .prose + .prose{margin-top:10px;}
 
   /* ---------- SPECIALTY PICKER ---------- */
-  .specialty-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:8px;}
-  .specialty-card{background:var(--bg-raised);border:1px solid var(--line);border-radius:14px;padding:26px 22px;text-align:left;cursor:pointer;color:var(--ink);transition:transform .15s ease-out;}
-  .specialty-card:hover{border-color:var(--accent);background:var(--accent-dim);transform:translateY(-2px);}
-  .specialty-card.active{border-color:var(--accent);}
-  .specialty-card h3{font-size:1.3rem;font-weight:600;margin-bottom:8px;}
-  .specialty-card p{color:var(--ink-dim);font-size:0.88rem;line-height:1.5;}
 
   /* ---------- MOBILITY ---------- */
   .mobility-card{background:var(--bg-raised);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,3.5vw,32px);margin-bottom:36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px;}
@@ -362,10 +356,6 @@
   .home-hero-copy h1{font-size:clamp(2rem,4.4vw,3.6rem);font-weight:600;line-height:1.04;max-width:13ch;color:#fff;}
   .home-hero-copy p{color:#e4dfd3;font-size:1.05rem;max-width:36ch;line-height:1.5;}
   .home-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px;}
-  .btn-ghost-light{background:transparent;color:#fff;border-color:rgba(255,255,255,.55);}
-  .btn-ghost-light:hover{border-color:#fff;background:rgba(255,255,255,.1);}
-  .btn-dark{background:#1c1a15;color:#f1ede4;}
-  .btn-dark:hover{filter:brightness(1.25);}
   .home-light{margin-inline:calc(50% - 50vw);background:#f1eee7;color:#1c1a15;padding:clamp(40px,7vh,72px) clamp(16px,4vw,48px);}
   .home-light h2{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:600;margin:12px 0 28px;color:#1c1a15;}
   .eyebrow.dark{color:#6b5f48;} .eyebrow.dark::before{background:#6b5f48;}
@@ -378,12 +368,20 @@
   .home-card h3{font-size:1.4rem;font-weight:600;}
   .home-card p{color:#5c574c;font-size:.93rem;line-height:1.5;}
   .home-more{font-family:'Space Mono',monospace;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:#1c1a15;margin-top:4px;}
-  .home-also{margin-top:22px;color:#4d493f;font-size:.95rem;}
   .home-link{background:none;border:none;padding:6px 2px;color:#1c1a15;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
-  .home-cta{margin-top:44px;padding-top:28px;border-top:1px solid #d9d4c7;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;}
-  .home-cta p{color:#4d493f;font-size:1rem;}
-  .home-cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:20px;}
   .home-light .insta-link{color:#4d493f;} .home-light .insta-link:hover{color:#1c1a15;}
+  .page-fill{min-height:calc(100vh - 80px);}
+  .pick-note{color:#5c574c;margin:-16px 0 24px;}
+  .menu-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:24px;}
+  .menu-head h2{margin:0;}
+  .menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;}
+  .menu-tile{background:#fff;border:1px solid #e2ded3;border-radius:14px;padding:22px 20px;text-align:left;color:#1c1a15;cursor:pointer;display:flex;flex-direction:column;gap:6px;font:inherit;transition:transform .15s ease,box-shadow .15s ease;}
+  .menu-tile:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(28,26,21,.07);}
+  .menu-tile:focus-visible{outline:2px solid #1c1a15;outline-offset:3px;}
+  .menu-tile b{font-size:1.2rem;font-weight:600;}
+  .menu-tile span{color:#5c574c;font-size:.92rem;line-height:1.45;}
+  .menu-insta{display:inline-flex;margin-top:28px;}
+  body[data-view="start"] .nav-links,body[data-view="start"] .nav-menu-btn,body[data-view="pick"] .nav-links,body[data-view="pick"] .nav-menu-btn{display:none!important;}
   @media (max-width:700px){
     .home-hero{min-height:84vh;align-items:flex-start;}
     .home-hero-img{object-position:center bottom;}
@@ -543,39 +541,53 @@
       <h1>Training built for long snappers, kickers, and punters</h1>
       <p>An 8-week program, a snap timer, and research that shows its sources.</p>
       <div class="home-actions">
-        <button class="btn btn-primary" data-go="program" type="button">Start the program</button>
-        <button class="btn btn-ghost-light" data-go="join" type="button">Get on the list</button>
+        <button class="btn btn-primary" data-go="pick" type="button">Start</button>
       </div>
     </div>
   </section>
-  <section class="home-light">
+</div>
+
+<!-- ========== PICK YOUR POSITION ========== -->
+<div id="view-pick" hidden>
+  <section class="home-light page-fill">
     <div class="wrap">
-            <h2>Pick your position</h2>
+      <h2>Pick your position</h2>
+      <p class="pick-note">You can change it any time from the menu.</p>
       <div class="home-cards">
         <button class="home-card" data-pick="snap" type="button">
           <img src="photos/card-snap.jpg" alt="A long snapper setting his hands on the football in his stance" width="720" height="540">
-          <div class="home-card-body"><h3>Long Snapping</h3><p>Snap work from 10 to 15 yards, with a timer built for it.</p><span class="home-more">Open the snapping program</span></div>
+          <div class="home-card-body"><h3>Long Snapping</h3><p>Snap work from 10 to 15 yards, with a timer built for it.</p></div>
         </button>
         <button class="home-card" data-pick="kick" type="button">
           <img src="photos/card-kick.jpg" alt="A kicker mid-swing on a field goal with the holder setting the ball" width="720" height="540">
-          <div class="home-card-body"><h3>Kicking</h3><p>Technique, power, and pressure work for field goals and kickoffs.</p><span class="home-more">Open the kicking program</span></div>
+          <div class="home-card-body"><h3>Kicking</h3><p>Technique, power, and pressure work for field goals and kickoffs.</p></div>
         </button>
         <button class="home-card" data-pick="punt" type="button">
           <img src="photos/card-punt.jpg" alt="A punter striking the football on a punt" width="720" height="540">
-          <div class="home-card-body"><h3>Punting</h3><p>Contact, hang time, and directional punting, with full-operation reps.</p><span class="home-more">Open the punting program</span></div>
+          <div class="home-card-body"><h3>Punting</h3><p>Contact, hang time, and directional punting, with full-operation reps.</p></div>
         </button>
       </div>
-      <p class="home-also">Also: <button class="home-link lab-name" data-go="lab" type="button">Snap Lab</button> · <button class="home-link" data-go="research" type="button">Research</button></p>
-      <div class="home-cta">
-        <p>Interested in working with WSP? Tell us what you’re after.</p>
-        <div class="home-cta-row">
-          <button class="btn btn-dark" data-go="join" type="button">Get on the list</button>
-          <a class="insta-link" href="https://www.instagram.com/walkleyspecialistperformance" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"></rect><circle cx="12" cy="12" r="4.6"></circle><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"></circle></svg>
-            @walkleyspecialistperformance
-          </a>
-        </div>
+    </div>
+  </section>
+</div>
+
+<!-- ========== MENU ========== -->
+<div id="view-menu" hidden>
+  <section class="home-light page-fill">
+    <div class="wrap">
+      <div class="menu-head"><h2 id="menuPos">Long Snapping</h2><button class="home-link" data-go="pick" type="button">Change position</button></div>
+      <div class="menu-grid">
+        <button class="menu-tile" data-go="program" type="button"><b>Program</b><span>Eight weeks of lifting, speed, and skill work, then a max test.</span></button>
+        <button class="menu-tile" data-go="lab" type="button"><b class="lab-name">Snap Lab</b><span id="menuLabSub">Time your snaps from video.</span></button>
+        <button class="menu-tile" data-go="research" type="button"><b>Research</b><span>What the evidence says, graded by source.</span></button>
+        <button class="menu-tile" data-go="videos" id="menuVideos" type="button" hidden><b>Videos</b><span>See the drills and lifts done right.</span></button>
+        <button class="menu-tile" data-go="profile" type="button"><b>Profile</b><span>Your maxes and program start date.</span></button>
+        <button class="menu-tile" data-go="join" type="button"><b>Work with WSP</b><span>1-on-1 training, film review, or the online program.</span></button>
       </div>
+      <a class="insta-link menu-insta" href="https://www.instagram.com/walkleyspecialistperformance" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"></rect><circle cx="12" cy="12" r="4.6"></circle><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"></circle></svg>
+        @walkleyspecialistperformance
+      </a>
     </div>
   </section>
 </div>
@@ -589,21 +601,7 @@
   </section>
   <div class="light-band view-light">
   <div class="wrap">
-    <section id="specialtyPicker">
-      <div class="section-head">
-        <div class="eyebrow">The program</div>
-        <h2>Pick your specialty</h2>
-        <p>The same 8-week strength and speed foundation runs under all three: mobility every day, lifts and sprint work on a weekly rotation. Only the skill days change.</p>
-      </div>
-      <div class="specialty-grid">
-        <button class="specialty-card" data-specialty="snap" type="button"><h3>Long Snapping</h3><p>Spiral, snap time, and follow-through at 10, 12, and 14–15 yards.</p></button>
-        <button class="specialty-card" data-specialty="kick" type="button"><h3>Kicking</h3><p>Technique, power, and pressure work for field goals and kickoffs.</p></button>
-        <button class="specialty-card" data-specialty="punt" type="button"><h3>Punting</h3><p>Contact, hang time, directional punting, and full-operation reps.</p></button>
-      </div>
-    </section>
-
-    <section id="programDetail" hidden>
-      <button class="btn btn-ghost btn-sm" id="changeSpecialtyBtn" type="button" style="margin-bottom:24px;">← Change specialty</button>
+    <section id="programDetail">
       <div class="section-head">
         <div class="eyebrow">The program</div>
         <h2>Eight weeks, then you test</h2>
@@ -654,7 +652,6 @@
       <div class="section-head">
         <p id="labIntro">Pick a video of one snap and tap the ball. You get your time from first movement to the hit.</p>
       </div>
-      <div class="field" style="margin-bottom:20px;"><label>Position</label><div class="seg" id="labPos" role="group" aria-label="Position"><button type="button" data-pos="snap" aria-pressed="false">Long snapping</button><button type="button" data-pos="kick" aria-pressed="false">Kicking</button><button type="button" data-pos="punt" aria-pressed="false">Punting</button></div></div>
       <div class="labs">
 <div id="lab-snap">
 <section class="card" id="stPick">
@@ -857,7 +854,6 @@
       <p class="foot-contact">Run by Jackson Walkley · <a href="mailto:jacksonwalkley13@gmail.com">jacksonwalkley13@gmail.com</a></p>
     </div>
     <div class="foot-right">
-      <button class="link-btn" data-go="join" type="button">Work with WSP</button>
       <span class="fine">General training information, not medical advice.</span>
       <span class="fine">© <span id="yr">2026</span> WSP. Currently in private testing.</span>
     </div>
@@ -1196,13 +1192,15 @@
   if (!profile.maxes) profile.maxes = {};
 
   // ================= ROUTING =================
-  var views = ['start','program','lab','research','videos','profile','join'];
+  var views = ['start','pick','menu','program','lab','research','videos','profile','join'];
   var navTabs = document.querySelectorAll('.nav-tab');
   var hasVideos = false; // set below, once the video list is defined
   function showView(name, opts){
     var parts = String(name || '').split('/'); name = parts[0];
     if (views.indexOf(name) < 0) name = 'start';
     if (name === 'videos' && !hasVideos) name = 'start';
+    if (!currentSpecialty && (name === 'menu' || name === 'program' || name === 'lab')) name = 'pick';
+    document.body.setAttribute('data-view', name);
     views.forEach(function(v){ $('view-' + v).hidden = (v !== name); });
     var cur = $('view-' + name); cur.classList.remove('view-enter'); void cur.offsetWidth; cur.classList.add('view-enter');
     Array.prototype.forEach.call(navTabs, function(t){
@@ -1221,7 +1219,7 @@
   }
   Array.prototype.forEach.call(navTabs, function(t){ t.addEventListener('click', function(){ showView(t.getAttribute('data-view')); }); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function(b){ b.addEventListener('click', function(){ showView(b.getAttribute('data-go')); }); });
-  $('brandBtn').addEventListener('click', function(){ showView('start'); });
+  $('brandBtn').addEventListener('click', function(){ showView(currentSpecialty ? 'menu' : 'start'); });
   window.addEventListener('popstate', function(){ showView(location.hash.slice(1) || 'start', {fromHash:true}); });
   window.addEventListener('hashchange', function(){ showView(location.hash.slice(1) || 'start', {fromHash:true}); });
 
@@ -1516,7 +1514,6 @@
   weekRow.appendChild(maxWeekBtn);
   selectIn(weekRow, 0); selectIn(dayRow, currentDay);
 
-  var specialtyCards = document.querySelectorAll('#specialtyPicker .specialty-card');
   var weekPicked = false;
   function weekFromStart(){
     if (!profile.start) return null;
@@ -1533,18 +1530,11 @@
     else { currentWeek = i; selectIn(weekRow, i); $('normalWeek').hidden = false; $('maxWeek').hidden = true; }
   }
   function showProgramDetailView(){
-    $('specialtyPicker').hidden = true; $('programDetail').hidden = false;
     if (!weekPicked){ var w = weekFromStart(); if (w !== null) goToWeek(w); }
     $('programIntro').textContent = 'Mobility every day. Four lifting days: Lift (Mon), Push (Tue), Pull (Wed), Legs (Thu), plus speed Mon/Fri. ' + specialties[currentSpecialty].plural + ' on Tuesday, Thursday, and Saturday. Week 7 is a deload, Week 8 is a taper, and Week 9 is a max test on Hang Clean, Back Squat, Bench, and Pull-Ups.' + weekIntro();
     refreshDayRowTags(); renderDayCard(); updateCallout();
   }
-  function showSpecialtyPickerView(){
-    $('specialtyPicker').hidden = false; $('programDetail').hidden = true;
-    Array.prototype.forEach.call(specialtyCards, function(c){ c.classList.toggle('active', c.getAttribute('data-specialty') === currentSpecialty); });
-  }
-  function enterProgram(){ if (currentSpecialty) showProgramDetailView(); else showSpecialtyPickerView(); }
-  Array.prototype.forEach.call(specialtyCards, function(c){ c.addEventListener('click', function(){ setSpecialty(c.getAttribute('data-specialty')); showProgramDetailView(); }); });
-  $('changeSpecialtyBtn').addEventListener('click', showSpecialtyPickerView);
+  function enterProgram(){ showProgramDetailView(); }
   renderMaxGrid();
 
   // ================= LABS =================
@@ -1856,6 +1846,7 @@
   function driveId(link){ if (!link) return ''; var m = link.match(/\/d\/([\w-]{10,})/) || link.match(/[?&]id=([\w-]{10,})/); return m ? m[1] : (/^[\w-]{20,}$/.test(link) ? link : ''); }
   hasVideos = VIDEOS.some(function(v){ return !!driveId(v.link); });
   Array.prototype.forEach.call(navTabs, function(t){ if (t.getAttribute('data-view') === 'videos') t.hidden = !hasVideos; });
+  $('menuVideos').hidden = !hasVideos;
   function renderVideos(){
     var q = $('vSearch').value.trim().toLowerCase();
     var list = VIDEOS.filter(function(v){ return (vCat === 'All' || v.category === vCat) && (!q || (v.title + ' ' + v.description + ' ' + v.category).toLowerCase().indexOf(q) > -1); });
@@ -1906,7 +1897,7 @@
     head.addEventListener('click', tog);
     head.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); tog(); } });
   })();
-  Array.prototype.forEach.call(document.querySelectorAll('[data-pick]'), function(c){ c.addEventListener('click', function(){ setSpecialty(c.getAttribute('data-pick')); showView('program'); }); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-pick]'), function(c){ c.addEventListener('click', function(){ setSpecialty(c.getAttribute('data-pick')); showView('menu'); }); });
   Array.prototype.forEach.call(document.querySelectorAll('img[data-clone]'), function(im){ var src = document.getElementById(im.getAttribute('data-clone')); if (src) im.src = src.src; });
   (function(){
     var F = ['jName','jEmail','jRole','jPos','jLevel','jInterest','jMsg'];
@@ -1947,11 +1938,11 @@
     Array.prototype.forEach.call(document.querySelectorAll('.lab-name'), function(el){ el.textContent = LAB_NAME[spec]; });
     $('labTitle').textContent = LAB_NAME[spec];
     $('labIntro').textContent = LAB_INTRO[spec];
-    Array.prototype.forEach.call(document.querySelectorAll('[data-pos]'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-pos') === spec ? 'true' : 'false'); });
+    $('menuPos').textContent = specialties[spec].name;
+    $('menuLabSub').textContent = { snap:'Time your snaps from video.', kick:'Log your field goals by distance and hash.', punt:'Log distance, hang time, direction, and spiral.' }[spec];
     Array.prototype.forEach.call(document.querySelectorAll('.home-card[data-pick]'), function(c){ c.classList.toggle('active', c.getAttribute('data-pick') === currentSpecialty); });
     renderLab();
   }
-  Array.prototype.forEach.call(document.querySelectorAll('[data-pos]'), function(b){ b.addEventListener('click', function(){ setSpecialty(b.getAttribute('data-pos')); }); });
   applyTheme();
   // ================= INIT =================
   showView(location.hash.slice(1) || 'start', {fromHash:true});
